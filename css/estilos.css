@@ -1,0 +1,11 @@
+.carousel-inner .carousel-item {
+    height: 400px; /* Altura del carrusel */
+}
+
+.carousel-inner .carousel-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* La imagen se mantiene al margen del tamaño del carrusel */
+  object-position: center; /* Mantiene la img en el centro */
+  background-color: #721e45;
+}
