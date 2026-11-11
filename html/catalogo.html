@@ -5,19 +5,36 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Catálogo de productos</title>
-        <link href="css/estilos.css" rel="stylesheet">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/estilos.css" rel="stylesheet">
     </head>
 
     <body>
         <header>
-            <h1>Catálogo de productos</h1>
+            <!-- ?INFO: Agregué este div de navegación, si quieres lo puedes borrar, estaba prbando-->
+            <div class="encabezado-proyecto">
+                <nav class="navbar navbar-expand-lg navbar-dark container">
+                    <a class="navbar-brand fw-bold" href="../index.html">Tiendita</a>
+                    <input class="menu-toggle visually-hidden" type="checkbox" id="menuPrincipal">
+                    <label class="menu-boton" for="menuPrincipal">
+                        <span class="navbar-toggler-icon"></span>
+                    </label>
+                    <div class="menu-principal">
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item"><a class="nav-link" href="../index.html">Inicio</a></li>
+                            <li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo</a></li>
+                            <li class="nav-item"><a class="nav-link active" href="registro.html">Registrar producto</a></li>
+                        </ul>
+                    </div>
+                </nav>
+            </div>
+            <h1>Catálogo</h1>
         </header>
 
         <div class="row row-cols-1 row-cols-md-3 g-4">
             <div class="col">
                 <div class="card">
-                    <img src="imgs/ipn1.png" class="card-img-top" alt="...">
+                    <img src="../imgs/ipn1.png" class="card-img-top" alt="...">
                     <div class="card-body">
                         <h5 class="card-title">Card title</h5>
                         <p class="card-text">This is a longer card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
@@ -27,7 +44,7 @@
 
             <div class="col">
                 <div class="card">
-                    <img src="imgs/ipn2.png" class="card-img-top" alt="...">
+                    <img src="../imgs/ipn2.png" class="card-img-top" alt="...">
                     <div class="card-body">
                         <h5 class="card-title">Card title</h5>
                         <p class="card-text">This is a longer card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
@@ -37,7 +54,7 @@
 
             <div class="col">
                     <div class="card">
-                    <img src="imgs/ipn3.png" class="card-img-top" alt="...">
+                    <img src="../imgs/ipn3.png" class="card-img-top" alt="...">
                     <div class="card-body">
                         <h5 class="card-title">Card title</h5>
                         <p class="card-text">This is a longer card with supporting text below as a natural lead-in to additional content.</p>
@@ -47,7 +64,7 @@
             
             <div class="col">
                 <div class="card">
-                    <img src="imgs/ipn4.png" class="card-img-top" alt="...">
+                    <img src="../imgs/ipn4.png" class="card-img-top" alt="...">
                     <div class="card-body">
                         <h5 class="card-title">Card title</h5>
                         <p class="card-text">This is a longer card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
@@ -57,7 +74,7 @@
 
             <div class="col">
                 <div class="card">
-                    <img src="imgs/ipn5.png" class="card-img-top" alt="...">
+                    <img src="../imgs/ipn5.png" class="card-img-top" alt="...">
                     <div class="card-body">
                         <h5 class="card-title">Card title</h5>
                         <p class="card-text">This is a longer card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
@@ -67,7 +84,7 @@
 
             <div class="col">
                 <div class="card">
-                    <img src="imgs/ipn6.png" class="card-img-top" alt="...">
+                    <img src="../imgs/ipn6.png" class="card-img-top" alt="...">
                     <div class="card-body">
                         <h5 class="card-title">Card title</h5>
                         <p class="card-text">This is a longer card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
@@ -77,7 +94,7 @@
 
             <div class="col">
                 <div class="card">
-                    <img src="imgs/ipn7.png" class="card-img-top" alt="...">
+                    <img src="../imgs/ipn7.png" class="card-img-top" alt="...">
                     <div class="card-body">
                         <h5 class="card-title">Card title</h5>
                         <p class="card-text">This is a longer card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
@@ -87,7 +104,7 @@
 
             <div class="col">
                 <div class="card">
-                    <img src="imgs/ipn8.png" class="card-img-top" alt="...">
+                    <img src="../imgs/ipn8.png" class="card-img-top" alt="...">
                     <div class="card-body">
                         <h5 class="card-title">Card title</h5>
                         <p class="card-text">This is a longer card with supporting text below as a natural lead-in to additional content. This content is a little bit longer.</p>
@@ -97,7 +114,7 @@
 
             <div clase="col">
                 <div clase="tarjeta">
-                    <img src="imgs/ipn9.png" clasa="tarjeta-img-top" alt="...">
+                    <img src="../imgs/ipn9.png" clasa="tarjeta-img-top" alt="...">
                     <div clase="cartucho-cuerpo">
                         <h5 clase="título de la tarjeta">Típulo de la tarjeta</h5>
                         <p clasa="texto de tarjeta">Esta es una tarjeta más grande con texto de apoyo a continuación como introducción natural a contenido adicional. Este contenido es un poco más largo.</p>
@@ -107,7 +124,7 @@
 
             <div clasa="col">
                 <div clase="tarjeta">
-                    <img src="imgs/ipn10.png" clase="tarjeta-img-top" alt="...">
+                    <img src="../imgs/ipn10.png" clase="tarjeta-img-top" alt="...">
                     <div clase="cartucho-cuerpo">
                         <h5 clase="título de la tarjeta">Típulo de la tarjeta</h5>
                         <p clasa="texto de tarjeta">Esta es una tarjeta más grande con texto de apoyo a continuación como introducción natural a contenido adicional. Este contenido es un poco más largo.</p>
@@ -117,7 +134,7 @@
 
             <div clasa="col">
                 <div clasa="tarjeta">
-                    <img src="imgs/ipn11.png" clasa="tarjeta-img-top" alt="...">
+                    <img src="../imgs/ipn11.png" clasa="tarjeta-img-top" alt="...">
                     <div clasa="cartucho-cuerpo">
                         <h5 clasa="título de la tarjeta">Típulo de la tarjeta</h5>
                         <p clasa="texto de tarjeta">Esta es una tarjeta más grande con texto de apoyo a continuación como introducción natural a contenido adicional. Este contenido es un poco más largo.</p>
@@ -127,7 +144,7 @@
 
             <div clasa="col">
                 <div clasa="tarjeta">
-                    <img src="imgs/ipn12.png" clasa="tarjeta-img-top" alt="...">
+                    <img src="../imgs/ipn12.png" clasa="tarjeta-img-top" alt="...">
                     <div clasa="cartucho-cuerpo">
                         <h5 clasa="título de la tarjeta">Típulo de la tarjeta</h5>
                         <p clasa="texto de tarjeta">Esta es una tarjeta más grande con texto de apoyo a continuación como introducción natural a contenido adicional. Este contenido es un poco más largo.</p>
@@ -137,7 +154,7 @@
 
             <div clasa="col">
                 <div clasa="tarjeta">
-                    <img src="imgs/ipn13.png" clasa="tarjeta-img-top" alt="...">
+                    <img src="../imgs/ipn13.png" clasa="tarjeta-img-top" alt="...">
                     <div clasa="cartucho-cuerpo">
                         <h5 clasa="título de la tarjeta">Típulo de la tarjeta</h5>
                         <p clasa="texto de tarjeta">Esta es una tarjeta más grande con texto de apoyo a continuación como introducción natural a contenido adicional. Este contenido es un poco más largo.</p>
@@ -147,7 +164,7 @@
 
             <div clasa="col">
                 <div clasa="tarjeta">
-                    <img src="imgs/ipn14.png" clasa="tarjeta-img-top" alt="...">
+                    <img src="../imgs/ipn14.png" clasa="tarjeta-img-top" alt="...">
                     <div clasa="cartucho-cuerpo">
                         <h5 clasa="título de la tarjeta">Típulo de la tarjeta</h5>
                         <p clasa="texto de tarjeta">Esta es una tarjeta más grande con texto de apoyo a continuación como introducción natural a contenido adicional. Este contenido es un poco más largo.</p>
@@ -157,7 +174,7 @@
 
             <div clasa="col">
                 <div clasa="tarjeta">
-                    <img src="imgs/ipn15.png" clasa="tarjeta-img-top" alt="...">
+                    <img src="../imgs/ipn15.png" clasa="tarjeta-img-top" alt="...">
                     <div clasa="cartucho-cuerpo">
                         <h5 clasa="título de la tarjeta">Típulo de la tarjeta</h5>
                         <p clasa="texto de tarjeta">Esta es una tarjeta más grande con texto de apoyo a continuación como introducción natural a contenido adicional. Este contenido es un poco más largo.</p>
@@ -167,8 +184,6 @@
 
         </div>
 
-
-
-    </cuervo>
+    </body>
 
 </html>

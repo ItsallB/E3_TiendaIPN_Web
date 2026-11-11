@@ -6,15 +6,33 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Tienda IPN</title>
         <link href="css/estilos.css" rel="stylesheet">
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+        <link href="css/bootstrap.min.css" rel="stylesheet">
     </head>
 
     <body>
 
         <header>
+            <!-- ?INFO: Agregué este div de navegación, si quieres lo puedes borrar, estaba prbando-->
+            <div class="encabezado-proyecto">
+                <nav class="navbar navbar-expand-lg navbar-dark container">
+                    <a class="navbar-brand fw-bold" href="index.html">Tiendita</a>
+                    <input class="menu-toggle visually-hidden" type="checkbox" id="menuPrincipal">
+                    <label class="menu-boton" for="menuPrincipal">
+                        <span class="navbar-toggler-icon"></span>
+                    </label>
+                    <div class="menu-principal">
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item"><a class="nav-link" href="index.html">Inicio</a></li>
+                            <li class="nav-item"><a class="nav-link" href="html/catalogo.html">Catálogo</a></li>
+                            <li class="nav-item"><a class="nav-link active" href="html/registro.html">Registrar producto</a></li>
+                        </ul>
+                    </div>
+                </nav>
+            </div>
             <h1> Hola soy un Header </h1>
         </header>
 
+        <!-- TODO: Si te quedas con la de navegación que yo hice, tendrías que quitar esta -->
         <nav>
             <h1> Hola soy la barra de navegación </h1>
         </nav>
