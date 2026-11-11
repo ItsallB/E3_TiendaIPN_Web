@@ -7,7 +7,7 @@
   height: 100%;
   object-fit: contain; /* La imagen se mantiene al margen del tamaño del carrusel */
   object-position: center; /* Mantiene la img en el centro */
-  background-color: #721e45;
+  background-color: #704f5e;
 }
 
 /*------------------------Chargoy----------------------*/
@@ -34,6 +34,42 @@ body {
 
 .menu-boton {
   display: none;
+}
+
+/* Contenedor para las tarjetas de las demás secciones */
+.cont-tarjetas{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  padding: 15px 0;
+}
+
+.tarjetita{
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  cursor: pointer;
+}
+
+.tarjetita:hover{
+  transform: translateY(-8px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+.footer-institucional {
+  background-color: #6993a7;
+  border-top: 1px solid #dee2e6;
+}
+
+.logo-footer {
+  height: 60px;
+  width: auto;
+  object-fit: contain;
+}
+
+.custom-vr {
+  height: 55px; /* Altura equivalente a los logos */
+  width: 2px;
+  background-color: #333333;
+  opacity: 0.8;
 }
 
 @media (max-width: 991.98px) {
