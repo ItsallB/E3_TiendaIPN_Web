@@ -36,7 +36,7 @@ body {
   display: none;
 }
 
-/* Contenedor para las tarjetas de las demás secciones */
+/* Contenedor para las tarjetas de las demás secciones | index */
 .cont-tarjetas{
   display: flex;
   flex-direction: row;
@@ -47,11 +47,18 @@ body {
 .tarjetita{
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   cursor: pointer;
+  margin: 15px 20px;
+  text-align: center;
 }
 
 .tarjetita:hover{
   transform: translateY(-8px);
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+.btn.boton-g{
+  color: #ffffff;
+  background-color: #721e45;
 }
 
 .footer-institucional {
@@ -64,6 +71,8 @@ body {
   width: auto;
   object-fit: contain;
 }
+
+/* ----------------- */
 
 .custom-vr {
   height: 55px; /* Altura equivalente a los logos */
@@ -93,6 +102,14 @@ body {
   .menu-principal .navbar-nav {
     padding-top: 0.75rem;
   }
+  
+  /* Contenedor para las tarjetas de las demás secciones */
+  .cont-tarjetas{
+    display: flex;
+    flex-wrap: wrap;
+    padding: 15px 0;
+  }
+
 }
 
 /*----------------------Fin Chargoy----------------------*/
