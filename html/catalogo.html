@@ -211,17 +211,193 @@
 
         </div>
 
+        <section>
+            <div class="container my-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Control de Inventario</h2>
+                    <!-- Botón registro -->
+                    <a href="registro.html" class="btn boton-g">Registrar Nuevo Producto</a>
+                </div>
+
+                <div class="table-responsive shadow-sm rounded">
+                    <table class="table table-hover table-bordered align-middle text-center mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th scope="col">Código</th>
+                                <th scope="col">Imagen</th>
+                                <th scope="col">Nombre del Producto</th>
+                                <th scope="col">Categoría</th>
+                                <th scope="col">Precio (MXN)</th>
+                                <th scope="col">Existencias</th>
+                                <th scope="col">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Producto 1 -->
+                            <tr>
+                                <th scope="row">PROD-001</th>
+                                <td><img src="../imgs/ipn1.png" alt="Playera Guinda IPN" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Playera Guinda IPN</td>
+                                <td>Ropa</td>
+                                <td>$476.00</td>
+                                <td>50</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Editar</button></td>
+                            </tr>
+                            <!-- Producto 2 -->
+                            <tr>
+                                <th scope="row">PROD-002</th>
+                                <td><img src="../imgs/ipn2.png" alt="Sudadera Negra IPN" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Sudadera Negra IPN</td>
+                                <td>Ropa</td>
+                                <td>$680.00</td>
+                                <td>35</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Editar</button></td>
+                            </tr>
+                            <!-- Producto 3 -->
+                            <tr>
+                                <th scope="row">PROD-003</th>
+                                <td><img src="../imgs/ipn3.png" alt="Playera de Calaca Chida IPN" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Playera de Calaca Chida IPN</td>
+                                <td>Ropa</td>
+                                <td>$900.00</td>
+                                <td>12</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Editar</button></td>
+                            </tr>
+                            <!-- Producto 4 - baja ex -->
+                            <tr class="table-danger">
+                                <th scope="row">PROD-004</th>
+                                <td><img src="../imgs/ipn4.png" alt="Gorra ESCA Guinda IPN" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Gorra ESCA Guinda IPN</td>
+                                <td>Accesorios</td>
+                                <td>$360.00</td>
+                                <td><span class="badge bg-danger fs-6">3</span></td>
+                                <td><button class="btn btn-sm btn-outline-danger">Surtir</button></td>
+                            </tr>
+                            <!-- Producto 5 -->
+                            <tr>
+                                <th scope="row">PROD-005</th>
+                                <td><img src="../imgs/ipn5.png" alt="Bolsa ERA IPN" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Bolsa ERA IPN (Totebag)</td>
+                                <td>Accesorios</td>
+                                <td>$150.00</td>
+                                <td>25</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Editar</button></td>
+                            </tr>
+                            <!-- Producto 6 -->
+                            <tr>
+                                <th scope="row">PROD-006</th>
+                                <td><img src="../imgs/ipn6.png" alt="Playera E=mc² IPN" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Playera E=mc² IPN</td>
+                                <td>Ropa</td>
+                                <td>$250.00</td>
+                                <td>40</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Editar</button></td>
+                            </tr>
+                            <!-- Producto 7 -->
+                            <tr>
+                                <th scope="row">PROD-007</th>
+                                <td><img src="../imgs/ipn7.png" alt="Playera Elementos" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Playera Elementos Químicos</td>
+                                <td>Ropa</td>
+                                <td>$250.00</td>
+                                <td>20</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Editar</button></td>
+                            </tr>
+                            <!-- Producto 8 -->
+                            <tr>
+                                <th scope="row">PROD-008</th>
+                                <td><img src="../imgs/ipn8.png" alt="Playera Ecuación IPN" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Playera Ecuación Matemática</td>
+                                <td>Ropa</td>
+                                <td>$250.00</td>
+                                <td>15</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Editar</button></td>
+                            </tr>
+                            <!-- Producto 9 -->
+                            <tr>
+                                <th scope="row">PROD-009</th>
+                                <td><img src="../imgs/ipn9.png" alt="Sudadera HUÉLUM" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Sudadera HUÉLUM Acid Wash</td>
+                                <td>Ropa</td>
+                                <td>$500.00</td>
+                                <td>10</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Editar</button></td>
+                            </tr>
+                            <!-- Producto 10 - baja ex -->
+                            <tr class="table-danger">
+                                <th scope="row">PROD-010</th>
+                                <td><img src="../imgs/ipn10.png" alt="Libreta ESIME IPN" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Libreta Tapa Dura ESIME</td>
+                                <td>Papelería</td>
+                                <td>$120.00</td>
+                                <td><span class="badge bg-danger fs-6">4</span></td>
+                                <td><button class="btn btn-sm btn-outline-danger">Surtir</button></td>
+                            </tr>
+                            <!-- Producto 11 -->
+                            <tr>
+                                <th scope="row">PROD-011</th>
+                                <td><img src="../imgs/ipn11.png" alt="Funda de Celular IPN" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Funda de Celular de Silicona IPN</td>
+                                <td>Accesorios</td>
+                                <td>$180.00</td>
+                                <td>18</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Editar</button></td>
+                            </tr>
+                            <!-- Producto 12 -->
+                            <tr>
+                                <th scope="row">PROD-012</th>
+                                <td><img src="../imgs/ipn12.png" alt="Playera Burrito Día de Muertos" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Playera Burrito Día de Muertos</td>
+                                <td>Ropa</td>
+                                <td>$300.00</td>
+                                <td>30</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Editar</button></td>
+                            </tr>
+                            <!-- Producto 13 -->
+                            <tr>
+                                <th scope="row">PROD-013</th>
+                                <td><img src="../imgs/ipn13.png" alt="Chamarra IPN" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Chamarra Universitaria IPN</td>
+                                <td>Ropa</td>
+                                <td>$850.00</td>
+                                <td>22</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Editar</button></td>
+                            </tr>
+                            <!-- Producto 14 - baja ex -->
+                            <tr class="table-danger">
+                                <th scope="row">PROD-014</th>
+                                <td><img src="../imgs/ipn14.png" alt="Peluche IPN" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Peluche Burrito Politécnico</td>
+                                <td>Souvenirs</td>
+                                <td>$350.00</td>
+                                <td><span class="badge bg-danger fs-6">2</span></td>
+                                <td><button class="btn btn-sm btn-outline-danger">Surtir</button></td>
+                            </tr>
+                            <!-- Producto 15 -->
+                            <tr>
+                                <th scope="row">PROD-015</th>
+                                <td><img src="../imgs/ipn15.png" alt="Sudadera Verde IPN" width="50" class="img-thumbnail"></td>
+                                <td class="text-start">Sudadera Verde IPN</td>
+                                <td>Ropa</td>
+                                <td>$600.00</td>
+                                <td>45</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Editar</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
         <footer class="footer-institucional py-4 mt-auto">
             <div class="container d-flex align-items-center justify-content-center gap-3">
                 
-                <!-- Logos institucionales -->
                 <img src="../imgs/LogoIPN.png" alt="Logotipo del Instituto Politécnico Nacional" class="logo-footer">
                 <img src="../imgs/escudo_ESCOM_blanco.svg" alt="Logotipo de la Escuela Superior de Cómputo" class="logo-footer">
 
-                <!-- Barra vertical divisoria -->
                 <div class="vr custom-vr"></div>
 
-                <!-- Texto de la Unidad de Aprendizaje -->
                 <div class="text-start">
                 <p class="mb-0 fw-bold">U. A. Tecnologías para el Desarrollo de Aplicaciones Web</p>
                 <p class="mb-0 text-muted small">Proyecto: Sistema de Control de Inventario</p>
