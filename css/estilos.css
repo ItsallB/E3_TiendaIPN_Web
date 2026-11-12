@@ -113,3 +113,21 @@ body {
 }
 
 /*----------------------Fin Chargoy----------------------*/
+
+/*----LLUVIA----*/
+.card{
+  height: 450px;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-body {
+  flex: 1;
+  overflow: hidden;
+}
+
+
+
+
+
+
