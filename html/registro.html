@@ -5,26 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Formulario de registro de productos de la Tienda IPN">
     <title>Registrar producto | Tienda IPN</title>
-    <link href="../css/bootstrap.min.css" rel="stylesheet">
     <link href="../css/estilos.css" rel="stylesheet">
+    <link href="../css/bootstrap.min.css" rel="stylesheet">
   </head>
 
   <body>
     <!-- TODO: En menú en pantalla de PC no se alinea a la derecha -->
     <header>
-        <div class="encabezado-proyecto">
-            <nav class="navbar navbar-expand-lg navbar-dark container">
-                <a class="navbar-brand fw-bold" href="../index.html">Tiendita</a>
-                <input class="menu-toggle visually-hidden" type="checkbox" id="menuPrincipal">
-                <label class="menu-boton" for="menuPrincipal">
+        <div class="encabezado-proyecto sticky-top">
+                <nav class="navbar navbar-expand-lg navbar-dark">
+                    <div class="container">
+                        <div class="navbar-brand d-flex align-items-center gap-3">
+                        <a href="https://www.ipn.mx/">
+                            <img src="../imgs/LogoIPNBlanco.png" alt="Instituto Politécnico Nacional" class="logo-ipn">
+                        </a>
+                        <a class="marca-ipn link-navbar" href="https://www.ipn.mx/">
+                            <span class="marca-ipn-linea1">Instituto</span>
+                            <span class="marca-ipn-linea2">Politécnico Nacional</span>
+                        </a>
+                        <span class="divisor-marca"></span>
+                        
+                        <span class="nombre-tienda">
+                            <a href="../index.html" class="link-navbar">
+                                <span class="nombre-tienda-linea1">IPN Store</span>
+                            </a>
+                            <a href="https://www.escom.ipn.mx/" class="link-navbar">
+                                <span class="nombre-tienda-linea2">ESCOM · IPN</span>
+                            </a>
+                        </span>
+                    </div>
+                    <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
                     <span class="navbar-toggler-icon"></span>
-                </label>
-                <div class="menu-principal">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item"><a class="nav-link" href="../index.html">Inicio</a></li>
-                        <li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo</a></li>
-                        <li class="nav-item"><a class="nav-link active" href="registro.html">Registrar producto</a></li>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="menuPrincipal">
+                        <ul class="navbar-nav ms-auto">
+                            <li class="nav-item">
+                                <a class="nav-link" href="../index.html">Inicio</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="../html/catalogo.html">Catálogo</a>
+                            </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="../html/Login.html">Iniciar sesión</a>
+                        </li>
                     </ul>
+                    </div>
                 </div>
             </nav>
         </div>
@@ -90,5 +117,6 @@
     <footer class="container py-4 text-secondary">
       <p class="mb-0">Proyecto de Web: Tienda IPN.</p>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
   </body>
 </html>

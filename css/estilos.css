@@ -22,12 +22,69 @@ body {
 }
 
 .encabezado-proyecto {
-  background-color: #721e45;
-  color: #ffffff;
+  background: linear-gradient(90deg, #4E0E20 0%, #6E142E 55%, #8A2342 100%);
+  border-bottom: 3px solid #C5A880;
+  box-shadow: 0 4px 24px rgba(0,0,0,.28);
+}
+.encabezado-proyecto .navbar { padding-top: .55rem; padding-bottom: .55rem; }
+
+.logo-ipn { height: 44px; width: auto; display: block; }
+
+.encabezado-proyecto .nav-link {
+  color: rgba(255,255,255,.86); font-weight: 500;
+  padding: .55rem .95rem; border-radius: 999px; margin-left: 4px;
+}
+.encabezado-proyecto .nav-link:hover { color: #fff; background: rgba(255,255,255,.14); }
+.encabezado-proyecto .nav-link.active {
+  background: #fff; color: #6E142E; font-weight: 700;
 }
 
-.encabezado-proyecto a {
-  color: #ffffff;
+/* Marca IPN en dos líneas */
+.marca-ipn {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  color: #fff;
+}
+.marca-ipn-linea1 {
+  font-size: 0.68rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+.marca-ipn-linea2 {
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.divisor-marca {
+  width: 1px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.link-navbar {
+  color: white;
+  text-decoration: none;
+}
+
+/* Nombre de la tienda en dos líneas */
+.nombre-tienda {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  color: #fff;
+}
+.nombre-tienda-linea1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.nombre-tienda-linea2 {
+  font-size: 0.68rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
 }
 
 .tarjeta-indicador {
@@ -88,6 +145,15 @@ body {
 }
 
 @media (max-width: 991.98px) {
+
+  .marca-ipn,
+  .divisor-marca {
+    display: none;
+  }
+
+  .logo-ipn { height: 47px; }
+  .nombre-tienda { font-size: 1.05rem; }
+
   .menu-boton {
     display: block;
     cursor: pointer;
