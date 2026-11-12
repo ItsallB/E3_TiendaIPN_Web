@@ -1,3 +1,11 @@
+/* ==================== ESTILOS GENERALES ==================== */
+
+body {
+  background-color: #f8f9fa;
+}
+
+/* ==================== PORTADA: CARRUSEL ==================== */
+
 .carousel-inner .carousel-item {
     height: 400px; /* Altura del carrusel */
 }
@@ -10,16 +18,7 @@
   background-color: #704f5e;
 }
 
-.card .card-img-top {
-  height: 180px; /* Incrementa este valor para hacerla más grande o redúcelo para hacerla más pequeña */
-  object-fit: cover; /* 'cover' recorta excedentes sin deformar; 'contain' muestra la imagen completa */
-  width: 100%;
-}
-
-/*------------------------Chargoy----------------------*/
-body {
-  background-color: #f8f9fa;
-}
+/* ==================== ENCABEZADO Y NAVEGACIÓN ==================== */
 
 .encabezado-proyecto {
   background: linear-gradient(90deg, #4E0E20 0%, #6E142E 55%, #8A2342 100%);
@@ -39,7 +38,7 @@ body {
   background: #fff; color: #6E142E; font-weight: 700;
 }
 
-/* Marca IPN en dos líneas */
+/* Marca institucional */
 .marca-ipn {
   display: flex;
   flex-direction: column;
@@ -69,7 +68,7 @@ body {
   text-decoration: none;
 }
 
-/* Nombre de la tienda en dos líneas */
+/* Nombre de la tienda */
 .nombre-tienda {
   display: flex;
   flex-direction: column;
@@ -87,16 +86,20 @@ body {
   text-transform: uppercase;
 }
 
-.tarjeta-indicador {
-  border-left: 4px solid #721e45;
+.menu-boton {
+  display: none;
 }
+
+/* ==================== FORMULARIOS ==================== */
 
 .formulario-proyecto {
   max-width: 760px;
 }
 
-.menu-boton {
-  display: none;
+/* ==================== PORTADA: INDICADORES Y TARJETAS DE CONSULTA ==================== */
+
+.tarjeta-indicador {
+  border-left: 4px solid #721e45;
 }
 
 /* Contenedor para las tarjetas de las demás secciones | index */
@@ -124,6 +127,27 @@ body {
   background-color: #721e45;
 }
 
+/* ==================== CATÁLOGO Y TARJETAS DE PRODUCTO ==================== */
+
+.card .card-img-top {
+  height: 180px; /* Incrementa este valor para hacerla más grande o redúcelo para hacerla más pequeña */
+  object-fit: cover; /* 'cover' recorta excedentes sin deformar; 'contain' muestra la imagen completa */
+  width: 100%;
+}
+
+.catalogo-productos .card {
+    height: 300px !important;
+    display: flex;
+    flex-direction: column;
+}
+
+.catalogo-productos .card .card-body {
+    flex: 1;
+    overflow: hidden;
+}
+
+/* ==================== PIE DE PÁGINA ==================== */
+
 .footer-institucional {
   background-color: #6993a7;
   border-top: 1px solid #dee2e6;
@@ -135,14 +159,14 @@ body {
   object-fit: contain;
 }
 
-/* ----------------- */
-
 .custom-vr {
   height: 55px; /* Altura equivalente a los logos */
   width: 2px;
   background-color: #333333;
   opacity: 0.8;
 }
+
+/* ==================== DISEÑO RESPONSIVO ==================== */
 
 @media (max-width: 991.98px) {
 
@@ -182,17 +206,4 @@ body {
     padding: 15px 0;
   }
 
-}
-
-/*----------------------Fin Chargoy----------------------*/
-
-.catalogo-productos .card {
-    height: 300px !important;      
-    display: flex;
-    flex-direction: column;           
-}
-
-.catalogo-productos .card .card-body {
-    flex: 1;
-    overflow: hidden;
 }
