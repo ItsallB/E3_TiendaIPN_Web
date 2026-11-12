@@ -10,6 +10,12 @@
   background-color: #704f5e;
 }
 
+.card .card-img-top {
+  height: 180px; /* Incrementa este valor para hacerla más grande o redúcelo para hacerla más pequeña */
+  object-fit: cover; /* 'cover' recorta excedentes sin deformar; 'contain' muestra la imagen completa */
+  width: 100%;
+}
+
 /*------------------------Chargoy----------------------*/
 body {
   background-color: #f8f9fa;
@@ -179,3 +185,21 @@ body {
 }
 
 /*----------------------Fin Chargoy----------------------*/
+
+/*----LLUVIA----*/
+.card{
+  height: 450px;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-body {
+  flex: 1;
+  overflow: hidden;
+}
+
+
+
+
+
+
