@@ -102,6 +102,28 @@ body {
   border-left: 4px solid #721e45;
 }
 
+.home-highlight {
+  border-top: 4px solid #721e45 !important;
+  background: linear-gradient(145deg, #fff 0%, #f5edf0 100%);
+}
+
+.home-category {
+  color: #2f2f2f;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.home-category:hover {
+  color: #721e45;
+  transform: translateY(-4px);
+  box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, .14) !important;
+}
+
+.home-category .card-img-top {
+  height: 145px;
+  object-fit: cover;
+}
+
 /* Contenedor para las tarjetas de las demás secciones | index */
 .cont-tarjetas{
   display: flex;
@@ -173,6 +195,18 @@ body {
   .marca-ipn,
   .divisor-marca {
     display: none;
+  }
+
+  @media (max-width: 575.98px) {
+    .carousel-inner .carousel-item { height: 240px; }
+    .nombre-tienda-linea1 { font-size: 1.1rem; }
+    .cont-tarjetas { flex-direction: column; align-items: stretch; }
+    .tarjetita { width: auto !important; margin: 10px 15px; }
+    .card .card-img-top { height: 160px; }
+    .formulario-proyecto { width: 100%; }
+    .footer-institucional .container { flex-wrap: wrap; text-align: center; }
+    .footer-institucional .text-start { text-align: center !important; }
+    .table-responsive { overflow-x: auto; }
   }
 
   .logo-ipn { height: 47px; }

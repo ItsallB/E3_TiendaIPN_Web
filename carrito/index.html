@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carrito y pago | IPN Store</title><link href="../styles/bootstrap.min.css" rel="stylesheet"><link href="../styles/estilos.css" rel="stylesheet"></head>
+<body data-root="../"><header data-site-nav></header>
+<main class="container py-4">
+  <div id="loginNotice" class="alert alert-info d-none"><h1 class="h4">Inicia sesión para finalizar tu compra</h1><p class="mb-3">Tus productos permanecen en el carrito. Inicia sesión para continuar con el pago y la entrega.</p><a class="btn boton-g" href="../login/">Iniciar sesión</a></div>
+  <div id="checkoutView" class="d-none">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4"><h1 class="mb-0">Finalizar compra</h1><span class="text-success">Sesión iniciada</span></div>
+    <div class="row g-4">
+      <section class="col-lg-7"><div class="card shadow-sm"><div class="card-body"><h2 class="h4">Artículos a comprar</h2><div id="cart"></div><div id="totals" class="border-top mt-3 pt-3"></div></div></div></section>
+      <section class="col-lg-5"><form id="checkout" class="card card-body shadow-sm" data-validate data-action="checkout" novalidate>
+        <h2 class="h4">Método de pago</h2><div class="mb-3"><label for="paymentMethod" class="form-label">Método de pago</label><select id="paymentMethod" class="form-select"><option>Tarjeta de crédito o débito</option><option>Transferencia bancaria</option><option>Efectivo en tienda</option></select></div>
+        <div id="cardFields"><div class="mb-3"><label for="cardNumber" class="form-label">Número de tarjeta</label><label class="error-message text-danger d-block"></label><input id="cardNumber" class="form-control" inputmode="numeric" placeholder="0000 0000 0000 0000" data-pattern="card" data-error="Ingresa 16 dígitos."></div><div class="row"><div class="col-7 mb-3"><label for="expiry" class="form-label">Vencimiento</label><label class="error-message text-danger d-block"></label><input id="expiry" class="form-control" placeholder="MM/AA" data-pattern="expiry" data-error="Usa el formato MM/AA."></div><div class="col-5 mb-3"><label for="cvv" class="form-label">CVV</label><label class="error-message text-danger d-block"></label><input id="cvv" class="form-control" inputmode="numeric" placeholder="123" data-pattern="cvv" data-error="Usa 3 o 4 dígitos."></div></div></div>
+        <h2 class="h4 mt-2">Ubicación de entrega</h2><div class="mb-3"><label for="address" class="form-label">Dirección</label><label class="error-message text-danger d-block"></label><input id="address" class="form-control" placeholder="Calle, número y colonia" data-pattern="address" data-error="Ingresa una dirección válida."></div><div class="row"><div class="col-7 mb-3"><label for="city" class="form-label">Ciudad</label><label class="error-message text-danger d-block"></label><input id="city" class="form-control" data-pattern="name" data-error="Ingresa una ciudad válida."></div><div class="col-5 mb-3"><label for="postalCode" class="form-label">C.P.</label><label class="error-message text-danger d-block"></label><input id="postalCode" class="form-control" inputmode="numeric" data-pattern="postalCode" data-error="Usa 5 dígitos."></div></div>
+        <button class="btn boton-g w-100 mt-2">Confirmar y pagar</button><small class="text-muted mt-3">Pago seguro simulado. No se almacenan datos bancarios.</small>
+      </form></section>
+    </div>
+  </div>
+</main>
+<footer data-site-footer class="footer-institucional py-4 mt-4"></footer>
+<script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js"></script><script>
+function draw() {
+  const products = IPNStore.getProducts(), cart = IPNStore.getCart(), container = document.getElementById("cart"), totals = document.getElementById("totals");
+  let subtotal = 0;
+  const rows = cart.map(function (item) { const product = products.find(function (p) { return p.id === item.id; }); if (!product) return ""; subtotal += product.price * item.quantity; return '<div class="d-flex justify-content-between align-items-center border-bottom py-3"><div><strong>' + IPNStore.escapeHtml(product.name) + '</strong><div class="small text-muted">Cantidad: ' + item.quantity + '</div></div><strong>' + IPNStore.money(product.price * item.quantity) + '</strong></div>'; }).join("");
+  container.innerHTML = rows || '<p class="text-muted">Tu carrito está vacío.</p>';
+  const iva = subtotal * .16; totals.innerHTML = '<div class="d-flex justify-content-between"><span>Subtotal</span><span>' + IPNStore.money(subtotal) + '</span></div><div class="d-flex justify-content-between"><span>IVA</span><span>' + IPNStore.money(iva) + '</span></div><div class="d-flex justify-content-between fs-5 fw-bold mt-2"><span>Total</span><span>' + IPNStore.money(subtotal + iva) + '</span></div>';
+}
+function checkout(form) {
+  const cart = IPNStore.getCart(); if (!cart.length) { alert("Agrega productos antes de confirmar."); return; }
+  const products = IPNStore.getProducts(); cart.forEach(function (item) { const product = products.find(function (p) { return p.id === item.id; }); product.stock -= item.quantity; });
+  IPNStore.saveProducts(products); localStorage.removeItem("ipnCart"); alert("Compra confirmada. Recibirás los detalles en tu cuenta."); location.reload();
+}
+document.addEventListener("DOMContentLoaded", function () {
+  const session = JSON.parse(sessionStorage.getItem("ipnSession") || "null");
+  document.getElementById(session ? "checkoutView" : "loginNotice").classList.remove("d-none");
+  if (session) draw();
+  document.getElementById("paymentMethod").addEventListener("change", function (event) { document.getElementById("cardFields").classList.toggle("d-none", event.target.value !== "Tarjeta de crédito o débito"); });
+});
+</script></body></html>
