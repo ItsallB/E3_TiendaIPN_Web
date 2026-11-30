@@ -197,18 +197,6 @@ body {
     display: none;
   }
 
-  @media (max-width: 575.98px) {
-    .carousel-inner .carousel-item { height: 240px; }
-    .nombre-tienda-linea1 { font-size: 1.1rem; }
-    .cont-tarjetas { flex-direction: column; align-items: stretch; }
-    .tarjetita { width: auto !important; margin: 10px 15px; }
-    .card .card-img-top { height: 160px; }
-    .formulario-proyecto { width: 100%; }
-    .footer-institucional .container { flex-wrap: wrap; text-align: center; }
-    .footer-institucional .text-start { text-align: center !important; }
-    .table-responsive { overflow-x: auto; }
-  }
-
   .logo-ipn { height: 47px; }
   .nombre-tienda { font-size: 1.05rem; }
 
@@ -232,7 +220,7 @@ body {
   .menu-principal .navbar-nav {
     padding-top: 0.75rem;
   }
-  
+
   /* Contenedor para las tarjetas de las demás secciones */
   .cont-tarjetas{
     display: flex;
@@ -241,3 +229,113 @@ body {
   }
 
 }
+
+@media (max-width: 575.98px) {
+  .carousel-inner .carousel-item { height: 240px; }
+  .nombre-tienda-linea1 { font-size: 1.1rem; }
+  .cont-tarjetas { flex-direction: column; align-items: stretch; }
+  .tarjetita { width: auto !important; margin: 10px 15px; }
+  .card .card-img-top { height: 160px; }
+  .formulario-proyecto { width: 100%; }
+  .footer-institucional .container { flex-wrap: wrap; text-align: center; }
+  .footer-institucional .text-start { text-align: center !important; }
+  .table-responsive { overflow-x: auto; }
+}
+
+/* ==================== CAPTCHA SIMULADO (estilo reCAPTCHA v2) ==================== */
+
+.recaptcha-widget {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 304px;
+  max-width: 100%;
+  background: #f9f9f9;
+  border: 1px solid #d3d3d3;
+  border-radius: 3px;
+  box-shadow: 0 0 4px 1px rgba(0, 0, 0, .08);
+  padding: 10px 12px;
+  font-family: Roboto, Arial, sans-serif;
+}
+.recaptcha-main { display: flex; align-items: center; gap: 12px; }
+.recaptcha-check {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  background: #fff;
+  border: 2px solid #c1c1c1;
+  border-radius: 2px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color .2s ease;
+}
+.recaptcha-check:hover { border-color: #8d8d8d; }
+.recaptcha-check:focus-visible { outline: 2px solid #4285f4; outline-offset: 2px; }
+.recaptcha-check .recaptcha-tick { display: none; width: 20px; height: 20px; }
+.recaptcha-check .recaptcha-spinner { display: none; width: 18px; height: 18px; border: 2px solid #c1c1c1; border-top-color: #4285f4; border-radius: 50%; animation: recaptcha-giro .8s linear infinite; }
+.recaptcha-check.checking { border-color: #4285f4; }
+.recaptcha-check.checking .recaptcha-spinner { display: block; }
+.recaptcha-check.checked { border-color: #1e8e3e; background: #fff; }
+.recaptcha-check.checked .recaptcha-tick { display: block; animation: recaptcha-pop .25s ease; }
+.recaptcha-check.checked .recaptcha-tick path { stroke: #1e8e3e; }
+@keyframes recaptcha-giro { to { transform: rotate(360deg); } }
+@keyframes recaptcha-pop { 0% { transform: scale(.4); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.recaptcha-text { font-size: 14px; color: #000; }
+.recaptcha-brand { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.recaptcha-logo { width: 32px; height: 32px; }
+.recaptcha-logo-text { font-size: 11px; color: #555; font-weight: 500; }
+.recaptcha-links { font-size: 9px; color: #555; }
+.recaptcha-links a { color: #555; text-decoration: none; }
+.recaptcha-links a:hover { text-decoration: underline; }
+
+/* ==================== TARJETA DE PAGO SIMULADO ==================== */
+
+.tarjeta { perspective: 1000px; }
+.tarjeta-inner {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  transform-style: preserve-3d;
+  transition: transform .6s ease;
+}
+.tarjeta.volteada .tarjeta-inner { transform: rotateY(180deg); }
+.tarjeta-frente, .tarjeta-reverso {
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+  padding: 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #4e0e20 0%, #721e45 55%, #8a2342 100%);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tarjeta-reverso { transform: rotateY(180deg); }
+.tarjeta-chip {
+  width: 44px; height: 32px; border-radius: 6px;
+  background: linear-gradient(135deg, #e8c97a, #c9a227);
+  display: inline-block;
+}
+.tarjeta-marca { font-weight: 700; letter-spacing: .12em; font-size: .85rem; }
+.tarjeta-numero { font-size: 1.25rem; letter-spacing: .12em; font-family: monospace; margin: 0; }
+.tarjeta-etiqueta { font-size: .6rem; letter-spacing: .18em; color: rgba(255, 255, 255, .7); }
+.tarjeta-banda { height: 36px; background: #222; margin: 0 -18px; }
+.tarjeta-cvv { background: #fff; color: #222; display: inline-block; padding: 4px 10px; border-radius: 4px; font-family: monospace; }
+
+/* ==================== PAGO: ÉXITO ==================== */
+
+.exito-check {
+  width: 84px; height: 84px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #1e8e3e;
+  color: #fff;
+  font-size: 44px;
+  line-height: 84px;
+  animation: recaptcha-pop .35s ease;
+}
+
