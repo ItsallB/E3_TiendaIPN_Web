@@ -7,11 +7,29 @@
     <div class="mb-3"><label for="nombre" class="form-label">Nombre completo</label><label class="error-message text-danger d-block"></label><input id="nombre" class="form-control" data-pattern="name" data-error="Ingresa un nombre válido."></div>
     <div class="mb-3"><label for="correo" class="form-label">Correo electrónico</label><label class="error-message text-danger d-block"></label><input id="correo" class="form-control" data-pattern="email" data-error="Ingresa un correo válido."></div>
     <div class="mb-3"><label for="telefono" class="form-label">Teléfono</label><label class="error-message text-danger d-block"></label><input id="telefono" class="form-control" data-pattern="phone" data-error="El teléfono debe tener 10 dígitos."></div>
-    <div class="mb-3"><label for="password" class="form-label">Contraseña</label><label class="error-message text-danger d-block"></label><input id="password" type="password" class="form-control"></div>
+    <div class="mb-3"><label for="password" class="form-label">Contraseña</label><label class="error-message text-danger d-block"></label><input id="password" type="password" class="form-control" data-pattern="password" data-error="Mínimo 8 caracteres, con al menos una letra y un dígito."></div>
     <div class="mb-4"><label for="confirm" class="form-label">Confirmar contraseña</label><label id="confirmError" class="error-message text-danger d-block"></label><input id="confirm" type="password" class="form-control"></div>
     <div class="d-flex gap-3"><button type="submit" class="btn btn-primary w-50">Registrar</button><button type="reset" class="btn btn-success w-50">Limpiar</button></div>
   </form>
 </div></main>
 <footer data-site-footer class="footer-institucional py-4"></footer><script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js"></script><script>
-function register(form) { if (form.querySelector("#password").value !== form.querySelector("#confirm").value) { document.getElementById("confirmError").textContent = "Las contraseñas no coinciden."; alert("Verifica el campo de confirmación."); return; } localStorage.setItem("ipnUser", JSON.stringify({ email: form.querySelector("#correo").value })); alert("Usuario registrado correctamente."); location.href = "../login/"; }
+async function register(form) {
+  const password = form.querySelector("#password").value;
+  const confirm = form.querySelector("#confirm").value;
+  if (password !== confirm) { document.getElementById("confirmError").textContent = "Las contraseñas no coinciden."; alert("Verifica el campo de confirmación."); return; }
+  try {
+    await IPNStore.api("api/auth/registro.php", {
+      method: "POST",
+      body: {
+        nombre: form.querySelector("#nombre").value,
+        correo: form.querySelector("#correo").value,
+        telefono: form.querySelector("#telefono").value,
+        password: password,
+        confirmar: confirm
+      }
+    });
+    alert("Usuario registrado correctamente. Ahora inicia sesión.");
+    location.href = "../login/";
+  } catch (e) { alert(e.message); }
+}
 </script></body></html>

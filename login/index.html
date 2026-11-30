@@ -12,5 +12,12 @@
   <p class="mt-3">¿No tienes cuenta? <a href="../registro/">Regístrate aquí</a></p><p>¿Eres administrador? <a href="../admin-login/">Iniciar cuenta de administrador</a></p>
 </div></main>
 <footer data-site-footer class="footer-institucional py-4"></footer><script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js"></script><script>
-function login(form) { const email = form.querySelector("#correo").value; const isWorker = /@ipn\.mx$/i.test(email); sessionStorage.setItem("ipnPending", JSON.stringify({ email: email, role: isWorker ? "worker" : "cliente", destination: isWorker ? "../panel-trabajador/" : "../" })); location.href = "../captcha/"; }
+async function login(form) {
+  const correo = form.querySelector("#correo").value;
+  const password = form.querySelector("#password").value;
+  try {
+    await IPNStore.api("api/auth/login.php", { method: "POST", body: { correo: correo, password: password } });
+    location.href = "../captcha/";
+  } catch (e) { alert(e.message); }
+}
 </script></body></html>
