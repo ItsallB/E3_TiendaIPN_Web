@@ -11,5 +11,12 @@
   </form>
 </div></main>
 <footer data-site-footer class="footer-institucional py-4"></footer><script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js"></script><script>
-function adminLogin(form) { const email = form.querySelector("#correo").value; sessionStorage.setItem("ipnPending", JSON.stringify({ email: email, role: "admin", destination: "../panel-admin/" })); location.href = "../captcha/"; }
+async function adminLogin(form) {
+  const correo = form.querySelector("#correo").value;
+  const password = form.querySelector("#password").value;
+  try {
+    await IPNStore.api("api/auth/login.php", { method: "POST", body: { correo: correo, password: password } });
+    location.href = "../captcha/";
+  } catch (e) { alert(e.message); }
+}
 </script></body></html>
