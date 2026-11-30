@@ -1,46 +1,48 @@
 # IPN Store - Tienda y control de inventario
 
-Aplicación web estática para mostrar productos con identidad IPN, administrar un catálogo y simular un proceso de compra. El proyecto está orientado a las Tecnologías para el Desarrollo de Aplicaciones Web de ESCOM y no requiere backend ni instalación de paquetes.
+Tienda en línea con identidad IPN para mostrar productos, administrar el catálogo y simular un proceso de compra. Proyecto de Tecnologías para el Desarrollo de Aplicaciones Web (ESCOM, IPN), Equipo Web #3.
 
-> Estado actual: prototipo frontend. Los datos se mantienen en el navegador mediante `localStorage` y `sessionStorage`.
+> Estado actual: aplicación completa con backend en PHP y base de datos MySQL (XAMPP). El catálogo, el carrito, las sesiones y los pedidos viven en la base de datos; el pago con tarjeta y el captcha son simulaciones.
 
 ## Contenido
 
 - [Cómo ejecutar el proyecto](#cómo-ejecutar-el-proyecto)
+- [Cuentas demo](#cuentas-demo)
 - [Mapa de páginas](#mapa-de-páginas)
-- [Diagrama de contexto](#diagrama-de-contexto)
-- [Diagrama de navegación](#diagrama-de-navegación)
+- [API (backend PHP)](#api-backend-php)
+- [Base de datos](#base-de-datos)
 - [Flujo de compra](#flujo-de-compra)
 - [Flujo de autenticación y roles](#flujo-de-autenticación-y-roles)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Scripts JavaScript](#scripts-javascript)
 - [Hojas de estilo](#hojas-de-estilo)
-- [Datos almacenados en el navegador](#datos-almacenados-en-el-navegador)
-- [Responsabilidades por página](#responsabilidades-por-página)
-- [Convenciones y rutas](#convenciones-y-rutas)
-- [Limitaciones conocidas](#limitaciones-conocidas)
-- [Cómo limpiar el entorno de pruebas](#cómo-limpiar-el-entorno-de-pruebas)
+- [Qué es simulado](#qué-es-simulado)
 - [Checklist antes de hacer commit](#checklist-antes-de-hacer-commit)
 
 ## Cómo ejecutar el proyecto
 
-Se recomienda utilizar un servidor local; abrir los archivos directamente puede provocar diferencias en rutas o comportamiento del navegador.
+Requisitos: [XAMPP](https://www.apachefriends.org/) con Apache y MySQL corriendo.
 
-Desde la raíz del repositorio en Windows:
+1. **Importa la base de datos.** En phpMyAdmin (`http://localhost/phpmyadmin`), pestaña **Importar**, elige `database/IPN_STORE_mysql.sql` y dale a **Continuar**. Esto crea la base `ipn_store` con sus 10 tablas, los catálogos, los 15 productos y las cuentas demo. Se puede importar varias veces sin romper nada.
+2. **Copia el proyecto a `htdocs`.** Por ejemplo, en Windows:
+   ```powershell
+   xcopy /E /I E3_TiendaIPN_Web C:\xampp\htdocs\E3_TiendaIPN_Web
+   ```
+3. **Verifica la conexión.** Abre `http://localhost/E3_TiendaIPN_Web/api/test_conexion.php`: debe decir "Conexión OK" y listar las 10 tablas con sus filas.
+4. **Abre la tienda:** `http://localhost/E3_TiendaIPN_Web/`
 
-```powershell
-cd C:\Users\Eduardo\Documents\Computacion\Web\E3_TiendaIPN_Web
-python -m http.server 5500
-```
+La conexión es `localhost`, usuario `root`, sin contraseña (la configuración por defecto de XAMPP). Está en `api/conexion.php`.
 
-Después abre:
+## Cuentas demo
 
-- Inicio: `http://localhost:5500/`
-- Catálogo: `http://localhost:5500/catalogo/`
-- Carrito: `http://localhost:5500/carrito/`
-- Inicio de sesión: `http://localhost:5500/login/`
+> Solo para probar en local. Cambia sus contraseñas antes de cualquier entrega pública.
 
-La ejecución con Live Server de VS Code también es válida. Mantén la carpeta raíz como origen del servidor para que `../imgs/`, `../styles/` y `../scripts/` se resuelvan correctamente.
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@ipn.mx` | `Admin1234` |
+| Trabajador | `trabajador@ipn.mx` | `Trabajador1234` |
+
+Los clientes se registran desde la página de registro. Las contraseñas se guardan cifradas con `password_hash` de PHP.
 
 ## Mapa de páginas
 
@@ -48,57 +50,54 @@ La ejecución con Live Server de VS Code también es válida. Mantén la carpeta
 |---|---|---|---|
 | `/` | Inicio | Público | Presentación, carrusel, categorías y accesos rápidos |
 | `/catalogo/` | Catálogo | Público | Busca, filtra y agrega productos al carrito |
-| `/carrito/` | Carrito y pago | Cliente autenticado | Muestra totales, entrega y confirmación simulada |
+| `/carrito/` | Carrito y pago | Cliente autenticado | Muestra totales, pago simulado y mis pedidos |
 | `/login/` | Inicio de sesión | Público | Identifica clientes y trabajadores |
-| `/registro/` | Registro | Público | Valida datos y registra un correo en el navegador |
-| `/admin-login/` | Acceso administrativo | Público | Obtiene una sesión de administrador |
-| `/captcha/` | Verificación | Pendiente de login | Confirma el código generado y activa la sesión |
+| `/registro/` | Registro | Público | Crea una cuenta de cliente en la base de datos |
+| `/admin-login/` | Acceso administrativo | Público | Inicio de sesión de administrador |
+| `/captcha/` | Verificación | Pendiente de login | Captcha simulado estilo reCAPTCHA y activación de sesión |
 | `/panel-admin/` | Administración | Solo `admin` | Estadísticas, precios, eliminación y registro de trabajadores |
-| `/panel-trabajador/` | Inventario | Solo `worker` | Reabastecimiento y alta de productos |
+| `/panel-trabajador/` | Inventario | `worker` o `admin` | Reabastecimiento, alta de productos y movimientos |
 
-## Diagrama de contexto
+## API (backend PHP)
 
-```mermaid
-flowchart LR
-  Usuario["Visitante o cliente"] --> Inicio["IPN Store"]
-  Inicio --> Catalogo["Catálogo"]
-  Inicio --> Login["Inicio de sesión"]
-  Catalogo --> Carrito["Carrito"]
-  Login --> Captcha["Verificación"]
-  Captcha --> Cliente["Sesión cliente"]
-  Captcha --> Trabajador["Sesión trabajador"]
-  Captcha --> Admin["Sesión administrador"]
-  Trabajador --> PanelTrabajo["Panel de inventario"]
-  Admin --> PanelAdmin["Panel administrativo"]
-  PanelAdmin --> PanelTrabajo
-  Inicio -. "HTML, CSS y JavaScript" .-> Navegador["Navegador web"]
-  Navegador -. "localStorage y sessionStorage" .-> Datos["Estado local"]
-```
+Todos los endpoints responden JSON y usan consultas preparadas (PDO). La sesión es de PHP; el frontend la consulta con `api/auth/sesion.php`.
 
-No existe comunicación con un servidor de aplicaciones, API REST ni base de datos. El navegador actúa como interfaz y almacén del prototipo.
+| Endpoint | Método | Acceso | Descripción |
+|---|---|---|---|
+| `api/conexion.php` | — | — | Conexión PDO a `ipn_store` (localhost, root, sin contraseña) |
+| `api/test_conexion.php` | GET | Público | Muestra "Conexión OK" y filas por tabla |
+| `api/auth/registro.php` | POST | Público | Crea un cliente (rol siempre Cliente) |
+| `api/auth/login.php` | POST | Público | Verifica credenciales y deja la sesión pendiente |
+| `api/auth/captcha.php` | POST | Pendiente | Activa la sesión pendiente tras la verificación |
+| `api/auth/sesion.php` | GET | Público | Devuelve la sesión activa o `null` |
+| `api/auth/logout.php` | POST | Sesión | Cierra la sesión |
+| `api/productos.php` | GET | Público | Lista con filtros (`q`, `categoria`, `color`, `precio_max`, `ofertas`), detalle y estadísticas (`?accion=stats`, admin) |
+| `api/productos.php` | POST | Trabajador/Admin | Crea un producto (valida código duplicado, categoría y color) |
+| `api/productos.php` | PATCH | Admin | Cambia el precio de un producto |
+| `api/productos.php` | DELETE | Admin | Elimina un producto (no si ya tiene pedidos) |
+| `api/productos.php?accion=reabastecer` | POST | Trabajador/Admin | Suma stock y registra el movimiento |
+| `api/carrito.php` | GET/POST/PATCH/DELETE | Cliente | Ver, agregar, cambiar cantidad, quitar y vaciar el carrito |
+| `api/pedidos.php` | POST | Cliente | Checkout: calcula subtotal, IVA 16 % y total en el servidor, descuenta stock en una transacción, registra ventas y vacía el carrito |
+| `api/pedidos.php?accion=mis-pedidos` | GET | Cliente | Pedidos del usuario con su detalle |
+| `api/trabajadores.php` | GET/POST | Admin | Lista y registra trabajadores (contraseña cifrada) |
+| `api/movimientos.php` | GET | Trabajador/Admin | Historial de movimientos de inventario |
+| `api/catalogos.php?tipo=` | GET | Público | Listas de `categorias`, `colores` y `metodos_pago` |
+| `api/subir_imagen.php` | POST | Trabajador/Admin | Sube la imagen de un producto a `imgs/` (PNG/JPG/GIF/SVG, máx. 2 MB) |
 
-## Diagrama de navegación
+## Base de datos
 
-```mermaid
-flowchart TD
-  A["Inicio /"] --> B["Catálogo /catalogo/"]
-  A --> C["Iniciar sesión /login/"]
-  A --> D["Carrito /carrito/"]
-  B --> D
-  C --> E["Registro /registro/"]
-  C --> F["Acceso administrador /admin-login/"]
-  C --> V["Captcha /captcha/"]
-  F --> V
-  E --> C
-  V -->|Cliente| A
-  V -->|Correo @ipn.mx| PT["Panel trabajador /panel-trabajador/"]
-  V -->|Administrador| PA["Panel administrador /panel-admin/"]
-  PA --> PT
-  D -->|Sin sesión| C
-  D -->|Con sesión| Pago["Formulario de pago"]
-```
+Archivo: `database/IPN_STORE_mysql.sql` (MySQL/MariaDB).
 
-Las variables `ipnSession` e `ipnPending` controlan los cambios de sesión. Los paneles verifican el rol al cargar y redirigen al inicio si no corresponde.
+Tablas: `roles`, `categorias`, `colores`, `metodos_pago`, `usuarios`, `productos`, `carrito_items`, `pedidos`, `detalle_pedido`, `movimientos_inventario`.
+
+Reglas que se hacen cumplir en la base:
+
+- Los pedidos nacen con estado `PENDIENTE` (con tarjeta simulada exitosa pasan a `PAGADO`).
+- Los movimientos llevan signo: `VENTA` negativo, `REABASTECIMIENTO` positivo, `AJUSTE` distinto de cero.
+- Un producto en oferta siempre tiene descuento mayor que cero, y sin oferta el descuento es cero.
+- El precio de cada línea de pedido queda guardado (`precio_unitario`), así que un cambio de precio no altera pedidos anteriores.
+
+El archivo incluye los datos iniciales: roles, métodos de pago, categorías, colores, los 15 productos del catálogo y las cuentas demo.
 
 ## Flujo de compra
 
@@ -106,49 +105,41 @@ Las variables `ipnSession` e `ipnPending` controlan los cambios de sesión. Los 
 sequenceDiagram
   actor Cliente
   participant Catalogo as Catálogo
-  participant Store as IPNStore
-  participant Local as localStorage
+  participant API as API PHP
+  participant BD as MySQL
   participant Carrito as Carrito
-  participant Captcha as Login/Captcha
 
   Cliente->>Catalogo: Busca o filtra productos
-  Catalogo->>Store: getProducts()
-  Store->>Local: Lee ipnProducts
+  Catalogo->>API: GET /api/productos.php
+  API->>BD: Lee productos con filtros
   Cliente->>Catalogo: Agregar producto
-  Catalogo->>Store: getCart() y saveCart()
-  Store->>Local: Guarda ipnCart
+  Catalogo->>API: POST /api/carrito.php
+  API->>BD: Guarda el carrito
   Cliente->>Carrito: Abrir carrito
-  alt No hay sesión
-    Carrito->>Captcha: Solicita iniciar sesión
-  else Hay sesión
-    Carrito->>Store: Lee productos y carrito
-    Cliente->>Carrito: Captura pago y entrega
-    Carrito->>Local: Descuenta stock y vacía ipnCart
-  end
+  Carrito->>API: GET /api/carrito.php
+  Cliente->>Carrito: Captura pago y entrega
+  Carrito->>API: POST /api/pedidos.php
+  API->>BD: Transacción: pedido, detalle, stock y movimientos
+  API->>BD: Vacía el carrito
 ```
 
-El pago es una simulación: no conecta una pasarela, no procesa cargos ni transmite datos bancarios.
+El pago con tarjeta es una simulación interactiva: vista previa de la tarjeta en vivo, validación Luhn de los 16 dígitos y estados de procesamiento. No conecta una pasarela, no procesa cargos ni transmite datos bancarios.
 
 ## Flujo de autenticación y roles
 
 ```mermaid
 flowchart LR
-  L["Formulario de login"] --> Q{"¿Correo @ipn.mx?"}
-  Q -->|Sí| W["role = worker"]
-  Q -->|No| U["role = cliente"]
-  A["Login de administrador"] --> M["role = admin"]
-  W --> P["ipnPending"]
-  U --> P
-  M --> P
-  P --> C["Página captcha"]
-  C -->|Código correcto| S["ipnSession"]
-  S --> R{"Destino y rol"}
+  L["Formulario de login"] --> V["POST /api/auth/login.php"]
+  V -->|Credenciales correctas| P["Sesión pendiente"]
+  P --> C["Captcha simulado"]
+  C --> S["Sesión activa (rol de la base de datos)"]
+  S --> R{"Rol"}
   R -->|Cliente| I["Inicio"]
-  R -->|Worker| TW["Panel trabajador"]
-  R -->|Admin| AD["Panel administrador"]
+  R -->|Trabajador| TW["Panel trabajador"]
+  R -->|Administrador| AD["Panel administrador"]
 ```
 
-Las contraseñas se validan parcialmente por coincidencia en el registro, pero no se autentican contra una base de datos ni se almacenan en el prototipo actual.
+El rol viene de la tabla `roles` de la base de datos. El dominio del correo **no** otorga ningún rol por sí solo. Las contraseñas se verifican con `password_verify` y se guardan con `password_hash`.
 
 ## Estructura del repositorio
 
@@ -156,28 +147,26 @@ Las contraseñas se validan parcialmente por coincidencia en el registro, pero n
 .
 ├── index.html                 Inicio y carrusel
 ├── catalogo/index.html        Catálogo, filtros y carrito
-├── carrito/index.html         Pago y entrega simulados
+├── carrito/index.html         Pago simulado y mis pedidos
 ├── login/index.html           Inicio de sesión de cliente/trabajador
 ├── registro/index.html        Registro de cuenta
 ├── admin-login/index.html     Inicio de sesión administrativo
-├── captcha/index.html         Verificación posterior al login
+├── captcha/index.html         Verificación simulada estilo reCAPTCHA
 ├── panel-admin/index.html     Administración y estadísticas
-├── panel-trabajador/index.html Inventario y alta de productos
+├── panel-trabajador/index.html Inventario, alta de productos y movimientos
+├── api/                       Backend PHP (conexión, auth, productos, carrito, pedidos)
+├── database/
+│   └── IPN_STORE_mysql.sql    Esquema MySQL + datos iniciales
 ├── scripts/
-│   ├── app.js                 Núcleo compartido del sitio
-│   ├── bootstrap.bundle.min.js Componentes Bootstrap y Popper
-│   └── script.js              Script legado de validación administrativa
+│   ├── app.js                 Núcleo compartido: API, sesión, validaciones
+│   └── bootstrap.bundle.min.js Componentes Bootstrap y Popper
 ├── styles/
 │   ├── bootstrap.min.css      Framework Bootstrap
 │   └── estilos.css            Identidad visual y estilos propios
 ├── imgs/                      Productos y logotipos
-├── Equipo3_Proyecto_PrimeraEntrega.pdf
 ├── manual-diseno-web-ipn-2025.pdf
-├── .gitignore
 └── README.md
 ```
-
-La carpeta `trash/` está excluida por `.gitignore` y contiene respaldos o archivos históricos que no forman parte de la aplicación web.
 
 ## Scripts JavaScript
 
@@ -187,14 +176,12 @@ Es el núcleo compartido cargado por todas las páginas. Expone el objeto global
 
 Responsabilidades:
 
-- Inicializa 15 productos semilla la primera vez que no existe `ipnProducts`.
-- Lee y guarda productos con `getProducts()` y `saveProducts()`.
-- Lee y guarda el carrito con `getCart()` y `saveCart()`.
-- Actualiza el contador visible del carrito.
+- Cliente de la API (`IPNStore.api`) con la sesión de PHP.
+- Sesión actual (`getSession`, `logout`) y contador del carrito.
+- Productos y carrito desde la base de datos (`getProducts`, `getCart`, `addToCart`, `setCartQty`, `removeFromCart`, `clearCart`).
 - Renderiza dinámicamente la barra de navegación y el pie institucional.
 - Muestra la opción de panel correspondiente al rol activo.
-- Permite cerrar sesión eliminando `ipnSession`.
-- Define formatos compartidos de validación: nombres, correos, teléfono, códigos, precios, tarjeta, CVV y dirección.
+- Define formatos compartidos de validación: nombres, correos, teléfono, códigos, contraseñas (mínimo 8 caracteres, una letra y un dígito), tarjeta, CVV y dirección.
 - Ejecuta automáticamente formularios que tengan `data-validate` y `data-action`.
 - Escapa texto para reducir problemas de HTML al renderizar nombres y descripciones.
 
@@ -205,12 +192,6 @@ El atributo `data-root` del `<body>` indica la ruta base desde la página actual
 Distribución minificada de Bootstrap que incluye el código de Popper. Se usa para componentes Bootstrap, como el colapso responsivo del menú y carruseles.
 
 No editar este archivo. Las modificaciones visuales deben hacerse en `styles/estilos.css`.
-
-### `scripts/script.js`
-
-Conserva la función histórica `validarAdmin()`, creada para comprobar que un correo termine en `@ipn.mx`.
-
-Actualmente no está enlazado desde las páginas activas. Las páginas nuevas usan las reglas declarativas de `app.js`, por lo que este archivo debe considerarse legado hasta que se elimine o reutilice con una prueba documentada.
 
 ## Hojas de estilo
 
@@ -231,126 +212,24 @@ Contiene la identidad visual propia del proyecto:
 - Botón guinda IPN.
 - Pie institucional y divisores.
 - Ajustes móviles inferiores a `991.98px` y `575.98px`.
+- Widget del captcha simulado, tarjeta de pago y pantalla de éxito.
 
 Todas las páginas cargan primero Bootstrap y después `estilos.css`, permitiendo que los estilos propios sobrescriban los de Bootstrap.
 
-## Datos almacenados en el navegador
+## Qué es simulado
 
-| Clave | Tipo | Contenido | Alcance |
-|---|---|---|---|
-| `ipnProducts` | `localStorage` | Array de productos, precio, stock y categoría | Persistente |
-| `ipnCart` | `localStorage` | IDs y cantidades agregados al carrito | Persistente |
-| `ipnUser` | `localStorage` | Correo registrado en el prototipo | Persistente |
-| `ipnWorkers` | `localStorage` | Trabajadores registrados desde el panel administrativo | Persistente |
-| `ipnPending` | `sessionStorage` | Datos temporales entre login y captcha | Se elimina al cerrar pestaña |
-| `ipnSession` | `sessionStorage` | Correo y rol de la sesión activa | Se elimina al cerrar pestaña |
-
-`ipnProducts` usa los identificadores `IPN-n` y normaliza identificadores antiguos con prefijo `PROD-`. Para reiniciar productos, stock y carrito puede eliminarse su clave desde las herramientas de desarrollo.
-
-## Responsabilidades por página
-
-### Inicio
-
-La portada contiene Bootstrap para el carrusel y carga `scripts/app.js` para el menú dinámico, contador y pie compartido.
-
-### Catálogo
-
-`catalogo/index.html`:
-
-- Filtra por texto, categoría, color, precio máximo y ofertas.
-- Obtiene productos desde `IPNStore`.
-- Impide agregar unidades que excedan el stock.
-- Guarda cantidades en `ipnCart`.
-- Renderiza una nueva tarjeta después de cada cambio.
-
-### Carrito
-
-`carrito/index.html`:
-
-- Oculta el checkout si no existe `ipnSession`.
-- Calcula subtotal, IVA de 16% y total.
-- Permite seleccionar tarjeta, transferencia o efectivo.
-- Descuenta existencias al confirmar.
-- Vacía `ipnCart` después de una compra simulada.
-
-### Login y registro
-
-- El login clasifica automáticamente los correos `@ipn.mx` como trabajadores y los demás como clientes.
-- El registro guarda únicamente el correo en `ipnUser`; no crea una sesión ni autentica credenciales.
-- Ambos envían datos temporales a `ipnPending` y continúan a `/captcha/`.
-
-### Panel administrativo
-
-- Requiere `session.role === "admin"`.
-- Calcula cantidad de productos, valor del inventario, existencias bajas y categorías.
-- Permite cambiar precios y eliminar productos.
-- Registra empleados en `ipnWorkers`.
-- Enlaza al formulario de registro de producto del panel de trabajador.
-
-### Panel de trabajador
-
-- Requiere `session.role === "worker"`.
-- Muestra existencias y alertas de stock menor o igual a 5.
-- Permite sumar unidades a un producto.
-- Permite registrar productos nuevos desde el formulario.
-
-Al registrar una imagen, el formulario guarda en el catálogo el nombre del archivo seleccionado, no los bytes de la imagen. Para que la imagen sea visible en `/catalogo/`, el archivo debe colocarse previamente en `imgs/`.
-
-## Convenciones y rutas
-
-- Los directorios usan `index.html` para rutas limpias como `/catalogo/`.
-- Desde una página dentro de un subdirectorio, se usa `../` para recursos compartidos.
-- Desde `index.html`, se usa `./` o rutas relativas directas.
-- Los enlaces internos a páginas usan rutas terminadas en `/`.
-- Los nombres visibles se escriben en español.
-- Los identificadores de datos usan el prefijo `IPN-`.
-- Los formularios compartidos usan `data-pattern`, `data-error`, `data-validate` y `data-action`.
-- Los elementos que el JavaScript reemplaza usan atributos `data-*`: `data-site-nav`, `data-site-footer`, `data-cart-count` y `data-role-nav`.
-- Antes de insertar texto recibido del usuario, utiliza `IPNStore.escapeHtml()` en el HTML generado.
-
-## Limitaciones conocidas
-
-- No hay autenticación real ni cifrado de contraseñas.
-- No hay backend, API, base de datos ni persistencia compartida entre equipos o dispositivos.
-- No hay redención de órdenes ni procesamiento real de pagos.
-- El CAPTCHA es una demostración aleatoria en la página; no protege contra automatización.
-- `ipnProducts` puede quedar desincronizado si se abre una sesión antigua del navegador.
-- El archivo seleccionado en "Imagen del producto" no se sube ni se copia al servidor.
-- `scripts/script.js` es heredado y no está conectado a las páginas actuales.
-- Hay archivos históricos eliminados o respaldados en el cambio local; revisar `git status` antes de preparar cambios.
-
-## Cómo limpiar el entorno de pruebas
-
-En DevTools del navegador, en **Application > Storage**, elimina las claves de este sitio:
-
-- `ipnProducts`
-- `ipnCart`
-- `ipnUser`
-- `ipnWorkers`
-- `ipnPending`
-- `ipnSession`
-
-También puedes ejecutar en la consola:
-
-```javascript
-["ipnProducts", "ipnCart", "ipnUser", "ipnWorkers", "ipnPending", "ipnSession"]
-  .forEach((key) => localStorage.removeItem(key));
-
-sessionStorage.clear();
-location.reload();
-```
-
-Eliminar `ipnProducts` hará que `app.js` genere otra vez los 15 productos semilla.
+- **Pago con tarjeta:** la validación (formato, Luhn, vencimiento) y la animación de procesamiento ocurren en el navegador; el pedido sí se guarda real en la base de datos, pero no se realiza ningún cargo.
+- **Captcha:** imita el aspecto del widget reCAPTCHA v2. No se conecta con Google. La sesión se activa en el servidor solo si antes se inició sesión con credenciales válidas.
+- **Sin tallas:** los productos no tienen tallas. Si el equipo decide agregarlas, hace falta una tabla de tallas con stock por talla; es un cambio de modelo de datos, no solo de vista.
 
 ## Checklist antes de hacer commit
 
 1. Ejecuta `git --no-pager status --short` y verifica que no haya archivos temporales o eliminaciones accidentales.
-2. Abre el sitio desde un servidor local, no directamente con `file://`.
+2. Abre el sitio desde XAMPP (`http://localhost/E3_TiendaIPN_Web/`), no directamente con `file://` (la API y las sesiones necesitan Apache y PHP).
 3. Prueba navegación, carrusel, filtros y agregados al catálogo.
-4. Prueba el flujo de cliente y confirma que el stock disminuya y el carrito se vacíe.
-5. Prueba el login con una cuenta normal y con un correo `@ipn.mx`.
-6. Prueba el acceso de administrador y su protección contra otros roles.
-7. Prueba el panel de trabajador: reabastecer, registrar y revisar existencias.
-8. Comprueba móvil y escritorio, especialmente menú, tablas y pie institucional.
-9. Busca rutas rotas a `../styles/`, `../scripts/` e `imgs/`.
-10. No incluye contraseñas reales, datos bancarios, archivos personales ni respaldos en el commit.
+4. Prueba el flujo de cliente: registro, login, captcha, pago simulado, y confirma que el stock disminuya, el pedido aparezca en "Mis pedidos" y el carrito se vacíe.
+5. Prueba el acceso de administrador y de trabajador con las cuentas demo, y que un cliente no pueda abrir los paneles.
+6. Prueba el panel de trabajador: reabastecer, registrar un producto con imagen y revisar los movimientos.
+7. Comprueba móvil y escritorio, especialmente menú, tablas y pie institucional.
+8. Busca rutas rotas a `../styles/`, `../scripts/`, `../api/` e `imgs/`.
+9. No incluye contraseñas reales, datos bancarios, archivos personales ni respaldos en el commit.
