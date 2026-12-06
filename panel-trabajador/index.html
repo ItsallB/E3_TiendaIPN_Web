@@ -29,6 +29,7 @@
     <div class="d-flex gap-2"><button id="confirmAccept" class="btn boton-g">Aceptar</button><button id="confirmEdit" class="btn btn-outline-secondary">Modificar</button></div>
     <p class="text-muted small mt-3 mb-0">Al aceptar, el producto se guarda en la base de datos y aparece en el inventario y en el catálogo.</p>
   </section>
+  <section class="card card-body shadow-sm mt-4"><h2 class="h4">Pedidos</h2><p class="text-secondary">Cambia el estado de cada pedido; el cliente lo verá actualizado en su perfil.</p><div id="orders"><p class="text-muted">Cargando pedidos…</p></div></section>
   <section class="card card-body shadow-sm mt-4"><h2 class="h4">Movimientos recientes</h2><div id="movements"><p class="text-muted">Cargando…</p></div></section>
 </main>
 <footer data-site-footer class="footer-institucional py-4"></footer>
@@ -65,6 +66,53 @@ async function drawMovements() {
     container.innerHTML = '<p class="text-danger">' + esc(e.message) + '</p>';
   }
 }
+
+const ESTADOS_PEDIDO = [
+  { valor: "PENDIENTE", texto: "Pendiente de pago" },
+  { valor: "PAGADO", texto: "En paquetería" },
+  { valor: "ENVIADO", texto: "Enviado" },
+  { valor: "ENTREGADO", texto: "Entregado" },
+  { valor: "CANCELADO", texto: "Cancelado" }
+];
+
+async function drawOrders() {
+  const container = document.getElementById("orders");
+  try {
+    const data = await IPNStore.api("api/pedidos.php?accion=todos");
+    if (!data.pedidos.length) { container.innerHTML = '<p class="text-muted">No hay pedidos registrados.</p>'; return; }
+    container.innerHTML = data.pedidos.map(function (p) {
+      const detalle = p.detalle.map(function (d) { return esc(d.nombre) + " × " + d.cantidad; }).join(", ");
+      const opciones = ESTADOS_PEDIDO.map(function (estado) {
+        return '<option value="' + estado.valor + '"' + (estado.valor === p.estado ? " selected" : "") + '>' + estado.texto + '</option>';
+      }).join("");
+      return '<article class="border rounded p-3 mb-3"><div class="d-flex flex-wrap justify-content-between gap-2"><div><strong>Pedido #' + p.id_pedido + '</strong><div class="small text-muted">' + esc(p.fecha_pedido) + ' · ' + esc(p.metodo_pago) + '</div></div><strong>' + IPNStore.money(p.total) + '</strong></div>' +
+        '<div class="small mt-2"><strong>Cliente:</strong> ' + esc(p.cliente) + ' (' + esc(p.cliente_correo) + ')<br><strong>Entrega:</strong> ' + esc(p.direccion) + ', ' + esc(p.ciudad) + ', C.P. ' + esc(p.codigo_postal) + '<br><strong>Productos:</strong> ' + detalle + '</div>' +
+        '<div class="row g-2 align-items-end mt-2"><div class="col-md-8"><label class="form-label" for="estado-' + p.id_pedido + '">Estado del pedido</label><select id="estado-' + p.id_pedido + '" class="form-select order-state" data-id="' + p.id_pedido + '">' + opciones + '</select></div><div class="col-md-4"><button class="btn boton-g w-100 save-order-state" data-id="' + p.id_pedido + '">Guardar estado</button></div></div></article>';
+    }).join("");
+  } catch (e) {
+    container.innerHTML = '<p class="text-danger">' + esc(e.message) + '</p>';
+  }
+}
+
+document.getElementById("orders").addEventListener("click", async function (event) {
+  const button = event.target.closest(".save-order-state");
+  if (!button) return;
+  const select = document.getElementById("estado-" + button.dataset.id);
+  button.disabled = true;
+  try {
+    await IPNStore.api("api/pedidos.php", {
+      method: "PATCH",
+      body: { id_pedido: Number(button.dataset.id), estado: select.value }
+    });
+    alert("Estado del pedido actualizado.");
+    drawOrders();
+    draw();
+    drawMovements();
+  } catch (e) {
+    alert(e.message);
+    button.disabled = false;
+  }
+});
 
 async function loadColors() {
   try {
@@ -172,5 +220,5 @@ document.getElementById("newProduct").addEventListener("reset", function () {
   document.getElementById("descuentoBox").classList.add("d-none");
 });
 
-document.addEventListener("DOMContentLoaded", function () { draw(); drawMovements(); loadColors(); });
+document.addEventListener("DOMContentLoaded", function () { draw(); drawOrders(); drawMovements(); loadColors(); });
 </script></body></html>

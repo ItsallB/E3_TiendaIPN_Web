@@ -57,7 +57,7 @@ Los clientes se registran desde la página de registro. Las contraseñas se guar
 | `/admin-login/` | Acceso administrativo | Público | Inicio de sesión de administrador |
 | `/captcha/` | Verificación | Pendiente de login | Captcha simulado estilo reCAPTCHA y activación de sesión |
 | `/panel-admin/` | Administración | Solo `admin` | Indicadores, inventario completo, CRUD de productos, alta confirmada de clientes/trabajadores y gestión de usuarios |
-| `/panel-trabajador/` | Inventario | `worker` o `admin` | Existencias bajas, reabastecimiento, alta de productos con confirmación y movimientos |
+| `/panel-trabajador/` | Inventario | `worker` o `admin` | Existencias bajas, reabastecimiento, alta de productos con confirmación, cambio de estado de pedidos y movimientos |
 
 ## API (backend PHP)
 
@@ -79,6 +79,8 @@ Todos los endpoints responden JSON y usan consultas preparadas (PDO). La sesión
 | `api/productos.php?accion=reabastecer` | POST | Trabajador/Admin | Suma stock y registra el movimiento |
 | `api/carrito.php` | GET/POST/PATCH/DELETE | Cliente | Ver, agregar, cambiar cantidad, quitar y vaciar el carrito |
 | `api/pedidos.php` | POST | Cliente | Checkout: calcula subtotal, IVA 16 % y total en el servidor, descuenta stock en una transacción, registra ventas y vacía el carrito |
+| `api/pedidos.php?accion=todos` | GET | Trabajador/Admin | Lista todos los pedidos con cliente, entrega y detalle |
+| `api/pedidos.php` | PATCH | Trabajador/Admin | Cambia el estado del pedido; cancelar devuelve stock y reactivar lo descuenta |
 | `api/pedidos.php?accion=mis-pedidos` | GET | Cliente | Pedidos del usuario con su detalle |
 | `api/trabajadores.php` | GET/POST | Admin | Lista y registra trabajadores (contraseña cifrada) |
 | `api/usuarios.php` | GET/POST/DELETE | Admin | Lista usuarios, crea clientes o trabajadores y elimina uno (no a sí mismo ni con pedidos o movimientos) |
@@ -126,7 +128,7 @@ sequenceDiagram
   API->>BD: Vacía el carrito
 ```
 
-El pago con tarjeta es una simulación interactiva: vista previa de la tarjeta en vivo, validación Luhn de los 16 dígitos y estados de procesamiento. No conecta una pasarela, no procesa cargos ni transmite datos bancarios.
+El pago con tarjeta es una simulación interactiva: vista previa de la tarjeta en vivo, validación Luhn de los 16 dígitos y estados de procesamiento. Para probar se puede usar `4111 1111 1111 1111`, una fecha futura y cualquier CVV de 3 dígitos. No conecta una pasarela, no procesa cargos ni transmite datos bancarios.
 
 ## Flujo de autenticación y roles
 

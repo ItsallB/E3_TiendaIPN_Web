@@ -30,7 +30,7 @@
             </div>
           </div>
           <div class="mb-3"><label for="cardName" class="form-label">Nombre en la tarjeta</label><label class="error-message text-danger d-block"></label><input id="cardName" class="form-control" placeholder="Como aparece en la tarjeta" data-pattern="name" data-error="Ingresa el nombre del titular."></div>
-          <div class="mb-3"><label for="cardNumber" class="form-label">Número de tarjeta</label><label class="error-message text-danger d-block"></label><input id="cardNumber" class="form-control" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" data-pattern="card" data-error="Ingresa 16 dígitos."><div id="cardLuhn" class="form-text"></div></div>
+          <div class="mb-3"><label for="cardNumber" class="form-label">Número de tarjeta</label><label class="error-message text-danger d-block"></label><input id="cardNumber" class="form-control" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" data-pattern="card" data-error="Ingresa 16 dígitos."><div id="cardLuhn" class="form-text"></div><div class="form-text">Pago simulado. Para probar usa 4111 1111 1111 1111, una fecha futura y cualquier CVV de 3 dígitos.</div></div>
           <div class="row"><div class="col-7 mb-3"><label for="expiry" class="form-label">Vencimiento</label><label class="error-message text-danger d-block"></label><input id="expiry" class="form-control" placeholder="MM/AA" maxlength="5" data-pattern="expiry" data-error="Usa el formato MM/AA."></div><div class="col-5 mb-3"><label for="cvv" class="form-label">CVV</label><label class="error-message text-danger d-block"></label><input id="cvv" class="form-control" inputmode="numeric" placeholder="123" maxlength="4" data-pattern="cvv" data-error="Usa 3 o 4 dígitos."></div></div>
         </div>
         <h2 class="h4 mt-2">Ubicación de entrega</h2><div class="mb-3"><label for="address" class="form-label">Dirección</label><label class="error-message text-danger d-block"></label><input id="address" class="form-control" placeholder="Calle, número y colonia" data-pattern="address" data-error="Ingresa una dirección válida."></div><div class="row"><div class="col-7 mb-3"><label for="city" class="form-label">Ciudad</label><label class="error-message text-danger d-block"></label><input id="city" class="form-control" data-pattern="name" data-error="Ingresa una ciudad válida."></div><div class="col-5 mb-3"><label for="postalCode" class="form-label">C.P.</label><label class="error-message text-danger d-block"></label><input id="postalCode" class="form-control" inputmode="numeric" data-pattern="postalCode" data-error="Usa 5 dígitos."></div></div>
@@ -173,8 +173,9 @@ async function checkout(form) {
     document.getElementById("orderTotal").textContent = IPNStore.money(pedido.total);
     document.getElementById("orderState").textContent = pedido.estado;
     document.getElementById("successView").classList.remove("d-none");
+    if (typeof IPNStore.setCartBadge === "function") IPNStore.setCartBadge(0);
+    else document.querySelectorAll("[data-cart-count]").forEach(function (element) { element.textContent = "0"; });
     drawOrders();
-    IPNStore.updateCartBadge();
   } catch (e) {
     processing.classList.add("d-none");
     document.getElementById("checkoutView").classList.remove("d-none");
