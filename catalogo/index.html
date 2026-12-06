@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catálogo | IPN Store</title><link rel="icon" href="../imgs/logo_equipo3.png"><link href="../styles/bootstrap.min.css" rel="stylesheet"><link href="../styles/estilos.css" rel="stylesheet"></head>
-<body data-root="../"><header data-site-nav></header><main class="container py-4"><h1>Catálogo</h1><div class="card card-body shadow-sm mb-4"><div class="row g-2"><div class="col-12 col-md-4"><input id="search" class="form-control" placeholder="Buscar por nombre o descripción"></div><div class="col-6 col-md-2"><select id="category" class="form-select"><option value="">Categoría</option><option>Ropa</option><option>Accesorios</option><option>Souvenirs</option><option>Papelería</option><option>Tecnología</option></select></div><div class="col-6 col-md-2"><select id="color" class="form-select"><option value="">Color</option><option>Guinda</option><option>Negro</option><option>Blanco</option><option>Gris</option><option>Azul</option><option>Café</option><option>Verde</option></select></div><div class="col-6 col-md-2"><select id="price" class="form-select"><option value="">Precio</option><option value="500">Hasta $500</option><option value="1000">Hasta $1,000</option></select></div><div class="col-6 col-md-2 form-check align-self-center"><input id="offers" class="form-check-input" type="checkbox"><label for="offers" class="form-check-label">Solo ofertas</label></div></div></div><div id="products" class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4"></div></main><footer data-site-footer class="footer-institucional py-4 mt-4"></footer><script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js"></script><script>
+<body data-root="../"><header data-site-nav></header><main class="container py-4"><h1>Catálogo</h1><div class="card card-body shadow-sm mb-4"><div class="row g-2"><div class="col-12 col-md-4"><input id="search" class="form-control" placeholder="Buscar por nombre o descripción"></div><div class="col-6 col-md-2"><select id="category" class="form-select"><option value="">Categoría</option><option>Ropa</option><option>Accesorios</option><option>Souvenirs</option><option>Papelería</option><option>Tecnología</option></select></div><div class="col-6 col-md-2"><select id="color" class="form-select"><option value="">Color</option><option>Guinda</option><option>Negro</option><option>Blanco</option><option>Gris</option><option>Azul</option><option>Café</option><option>Verde</option></select></div><div class="col-6 col-md-2"><select id="price" class="form-select"><option value="">Precio</option><option value="500">Hasta $500</option><option value="1000">Hasta $1,000</option></select></div><div class="col-6 col-md-2 form-check align-self-center"><input id="offers" class="form-check-input" type="checkbox"><label for="offers" class="form-check-label">Solo ofertas</label></div></div></div><div id="products" class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4"></div></main><footer data-site-footer class="footer-institucional py-4 mt-4"></footer><script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js?v=20261206-4"></script><script>
 const esc = IPNStore.escapeHtml;
 async function render() {
   const filters = {
@@ -28,27 +28,35 @@ async function render() {
       : '<p class="fw-bold">' + IPNStore.money(p.precio) + '</p>';
     const cantidad = cantidades[p.id] || 0;
     const control = cantidad > 0
-      ? '<div class="mt-auto"><label class="form-label small mb-1">Cantidad en tu carrito</label><div class="input-group"><button class="btn btn-outline-secondary" type="button" aria-label="Quitar uno" onclick="changeQty(\'' + p.id + '\', ' + (cantidad - 1) + ')">−</button><input class="form-control text-center" type="number" min="0" max="' + p.stock + '" step="1" value="' + cantidad + '" aria-label="Cantidad agregada" onchange="setQtyInput(\'' + p.id + '\', this.value, ' + p.stock + ')"><button class="btn btn-outline-secondary" type="button" aria-label="Agregar uno más" ' + (cantidad >= p.stock ? "disabled" : "") + ' onclick="changeQty(\'' + p.id + '\', ' + (cantidad + 1) + ')">+</button></div></div>'
+      ? '<div class="mt-auto"><label class="form-label small mb-1">Cantidad en tu carrito</label><div class="input-group"><button class="btn btn-outline-secondary" type="button" aria-label="Quitar uno" onclick="changeQty(\'' + p.id + '\', ' + (cantidad - 1) + ', ' + cantidad + ')">−</button><input class="form-control text-center" type="number" min="0" max="' + p.stock + '" step="1" value="' + cantidad + '" aria-label="Cantidad agregada" onchange="setQtyInput(\'' + p.id + '\', this.value, ' + p.stock + ', ' + cantidad + ')"><button class="btn btn-outline-secondary" type="button" aria-label="Agregar uno más" ' + (cantidad >= p.stock ? "disabled" : "") + ' onclick="changeQty(\'' + p.id + '\', ' + (cantidad + 1) + ', ' + cantidad + ')">+</button></div></div>'
       : '<button class="btn boton-g mt-auto" ' + (!p.stock ? "disabled" : "") + ' onclick="add(\'' + p.id + '\')">Agregar al carrito</button>';
     return '<div class="col"><article class="card h-100 shadow-sm"><img src="../imgs/' + esc(p.imagen) + '" class="card-img-top" alt="' + esc(p.nombre) + '"><div class="card-body d-flex flex-column"><div><span class="badge bg-secondary">' + esc(p.categoria) + '</span> <span class="badge bg-light text-dark">' + esc(p.color) + '</span></div><h5 class="card-title mt-2">' + esc(p.nombre) + '</h5><p class="card-text">' + esc(p.descripcion) + '</p>' + precio + '<p class="small ' + (p.stock ? "text-success" : "text-danger") + '">' + (p.stock ? "Disponible · " + p.stock + " existencias" : "Agotado") + '</p>' + control + '</div></article></div>';
   }).join("") || '<p class="text-muted">No hay productos con esos filtros.</p>';
 }
+function sumarBadge(delta) {
+  document.querySelectorAll("[data-cart-count]").forEach(function (element) {
+    element.textContent = Math.max(0, (Number(element.textContent) || 0) + delta);
+  });
+}
 async function add(id) {
+  sumarBadge(1);
   try {
-    await IPNStore.addToCart(id, 1);
+    const cart = await IPNStore.addToCart(id, 1);
+    if (typeof IPNStore.setCartBadge === "function") IPNStore.setCartBadge(cart.cantidad);
     await render();
-  } catch (e) { alert(e.message); }
+  } catch (e) { await IPNStore.updateCartBadge(); alert(e.message); }
 }
-async function changeQty(id, cantidad) {
+async function changeQty(id, cantidad, cantidadActual) {
+  sumarBadge(cantidad - (cantidadActual || 0));
   try {
-    if (cantidad <= 0) await IPNStore.removeFromCart(id);
-    else await IPNStore.setCartQty(id, cantidad);
+    const cart = cantidad <= 0 ? await IPNStore.removeFromCart(id) : await IPNStore.setCartQty(id, cantidad);
+    if (typeof IPNStore.setCartBadge === "function") IPNStore.setCartBadge(cart.cantidad);
     await render();
-  } catch (e) { alert(e.message); await render(); }
+  } catch (e) { alert(e.message); await IPNStore.updateCartBadge(); await render(); }
 }
-async function setQtyInput(id, valor, stock) {
+async function setQtyInput(id, valor, stock, cantidadActual) {
   const cantidad = Math.max(0, Math.min(stock, Math.floor(Number(valor) || 0)));
-  await changeQty(id, cantidad);
+  await changeQty(id, cantidad, cantidadActual);
 }
 ["search", "category", "color", "price", "offers"].forEach(function (id) { document.getElementById(id).addEventListener("input", render); });
 document.addEventListener("DOMContentLoaded", render);

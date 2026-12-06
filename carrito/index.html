@@ -12,7 +12,7 @@
         <div class="card shadow-sm mt-4"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h4 mb-0">Mis pedidos</h2><a class="btn btn-sm btn-outline-secondary" href="../perfil/">Ver en Mi perfil</a></div><div id="orders"><p class="text-muted">Cargando tus pedidos…</p></div></div></div>
       </section>
       <section class="col-lg-5"><form id="checkout" class="card card-body shadow-sm" data-validate data-action="checkout" novalidate>
-        <h2 class="h4">Método de pago</h2><div class="mb-3"><label for="paymentMethod" class="form-label">Método de pago</label><label class="error-message text-danger d-block"></label><select id="paymentMethod" class="form-select" data-pattern="category" data-error="Selecciona un método de pago."><option value="Tarjeta">Tarjeta de crédito o débito</option><option value="Transferencia">Transferencia bancaria</option><option value="Efectivo">Efectivo en tienda</option></select></div>
+        <h2 class="h4">Método de pago</h2><div class="alert alert-light border">Tarjeta de crédito o débito</div>
         <div id="cardFields">
           <div class="tarjeta mb-3" id="cardPreview">
             <div class="tarjeta-inner">
@@ -54,7 +54,7 @@
   </div>
 </main>
 <footer data-site-footer class="footer-institucional py-4 mt-4"></footer>
-<script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js"></script><script>
+<script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js?v=20261206-4"></script><script>
 const esc = IPNStore.escapeHtml;
 let cartData = null;
 
@@ -137,8 +137,8 @@ function actualizarTarjeta() {
 
 async function checkout(form) {
   if (!cartData || !cartData.items.length) { alert("Agrega productos antes de confirmar."); return; }
-  const metodo = document.getElementById("paymentMethod").value;
-  if (metodo === "Tarjeta" && !luhnValido(document.getElementById("cardNumber").value)) {
+  const metodo = "Tarjeta";
+  if (!luhnValido(document.getElementById("cardNumber").value)) {
     document.getElementById("cardNumber").classList.add("is-invalid");
     document.getElementById("cardLuhn").textContent = "✕ El número de tarjeta no es válido.";
     document.getElementById("cardLuhn").className = "form-text text-danger";
@@ -155,17 +155,12 @@ async function checkout(form) {
   processing.classList.remove("d-none");
   const paso = document.getElementById("processingStep");
   try {
-    if (metodo === "Tarjeta") {
-      paso.textContent = "Verificando tu tarjeta…";
-      await sleep(1100);
-      paso.textContent = "Conectando con el banco (simulado)…";
-      await sleep(1200);
-      paso.textContent = "Confirmando el pago…";
-      await sleep(1100);
-    } else {
-      paso.textContent = "Registrando tu pedido…";
-      await sleep(900);
-    }
+    paso.textContent = "Verificando tu tarjeta…";
+    await sleep(1100);
+    paso.textContent = "Conectando con el banco (simulado)…";
+    await sleep(1200);
+    paso.textContent = "Confirmando el pago…";
+    await sleep(1100);
     paso.textContent = "Creando tu pedido…";
     const pedido = await IPNStore.api("api/pedidos.php", { method: "POST", body: datos });
     processing.classList.add("d-none");
@@ -189,9 +184,6 @@ document.addEventListener("DOMContentLoaded", async function () {
   if (!session) return;
   draw();
   drawOrders();
-  document.getElementById("paymentMethod").addEventListener("change", function (event) {
-    document.getElementById("cardFields").classList.toggle("d-none", event.target.value !== "Tarjeta");
-  });
   document.getElementById("cardNumber").addEventListener("input", function (event) {
     const digitos = event.target.value.replace(/\D/g, "").slice(0, 16);
     event.target.value = (digitos.match(/.{1,4}/g) || []).join(" ");
