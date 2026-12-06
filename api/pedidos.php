@@ -5,8 +5,7 @@
 //        y total en el servidor, guarda el precio unitario de cada artículo,
 //        descuenta el stock en una transacción, registra los movimientos de
 //        VENTA (cantidad negativa) y vacía el carrito.
-//        Si el método de pago es tarjeta, el pago simulado se considera
-//        exitoso y el pedido nace PAGADO; en otro caso nace PENDIENTE.
+//        El único método aceptado es tarjeta simulada; el pedido nace PAGADO.
 // GET    ?accion=mis-pedidos  lista los pedidos del usuario con su detalle.
 // GET    ?accion=todos        lista todos los pedidos (Trabajador/Admin).
 // PATCH  {id_pedido, estado}  cambia el estado (Trabajador/Admin). Al
@@ -117,8 +116,8 @@ if ($metodo === 'POST') {
     $ciudad     = trim($datos['ciudad'] ?? '');
     $cp         = trim($datos['codigo_postal'] ?? '');
 
-    if ($metodoPago === '' || $direccion === '' || $ciudad === '' || $cp === '') {
-        error(400, 'Completa el método de pago y la dirección de entrega.');
+    if ($metodoPago !== 'Tarjeta' || $direccion === '' || $ciudad === '' || $cp === '') {
+        error(400, 'El pago debe ser con tarjeta y debes completar la dirección de entrega.');
     }
     if (!preg_match('/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,#-]{8,}$/', $direccion)) {
         error(400, 'Ingresa una dirección válida.');
@@ -162,7 +161,7 @@ if ($metodo === 'POST') {
         $subtotal = round($subtotal, 2);
         $iva = round($subtotal * 0.16, 2);
         $total = round($subtotal + $iva, 2);
-        $estado = ($pago['nombre'] === 'Tarjeta') ? 'PAGADO' : 'PENDIENTE';
+        $estado = 'PAGADO';
 
         $stmt = $pdo->prepare('INSERT INTO pedidos (id_usuario, id_metodo_pago, direccion, ciudad, codigo_postal, subtotal, iva, total, estado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
         $stmt->execute([$usuario['id_usuario'], $pago['id_metodo_pago'], $direccion, $ciudad, $cp, $subtotal, $iva, $total, $estado]);

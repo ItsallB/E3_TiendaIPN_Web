@@ -123,7 +123,7 @@
     });
     document.querySelectorAll("[data-profile-nav]").forEach(function (item) {
       if (!session) { item.innerHTML = ""; return; }
-      item.innerHTML = '<a class="nav-link" href="' + root + 'perfil/" title="Mi cuenta">' + escapeHtml(session.nombre || session.correo) + "</a>";
+      item.innerHTML = '<a class="nav-link" href="' + root + 'perfil/" title="Ver perfil de ' + escapeHtml(session.nombre || session.correo) + '">Ver perfil</a>';
     });
     document.querySelectorAll("[data-session-link]").forEach(function (link) {
       if (session) {
@@ -140,6 +140,7 @@
     email: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     institutionalEmail: /^[a-zA-Z0-9._%+-]+@ipn\.mx$/,
     phone: /^\d{10}$/,
+    optionalPhone: /^$|^\d{10}$/,
     code: /^IPN-\d+$/,
     category: /.+/,
     description: /^.{10,}$/s,
@@ -148,6 +149,7 @@
     price: /^\d+(\.\d{1,2})?$/,
     quantity: /^\d+$/,
     password: /^(?=.*[A-Za-z])(?=.*\d).{8,}$/,
+    optionalPassword: /^$|^(?=.*[A-Za-z])(?=.*\d).{8,}$/,
     card: /^\d{16}$/,
     expiry: /^(0[1-9]|1[0-2])\/\d{2}$/,
     cvv: /^\d{3,4}$/,
@@ -165,7 +167,9 @@
       // se quitan antes de validar los 16 dígitos.
       let value = input.value.trim();
       if (input.dataset.pattern === "card") value = value.replace(/\s+/g, "");
-      const okay = pattern && pattern.test(value);
+      const okay = input.type === "file" && input.dataset.pattern === "optionalImage" && !input.files.length
+        ? true
+        : Boolean(pattern && pattern.test(value));
       input.classList.toggle("is-invalid", !okay);
       input.classList.toggle("is-valid", okay);
       if (message) message.textContent = okay ? "" : (input.dataset.error || "Dato inválido.");

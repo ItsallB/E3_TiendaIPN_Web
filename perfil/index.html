@@ -18,8 +18,29 @@
     <hr>
     <dl class="row mb-0">
       <dt class="col-sm-3">Teléfono</dt><dd class="col-sm-9" id="perfilTelefono">—</dd>
+      <dt class="col-sm-3" id="perfilEmpleadoLabel">Número de empleado</dt><dd class="col-sm-9" id="perfilEmpleado">—</dd>
       <dt class="col-sm-3">Miembro desde</dt><dd class="col-sm-9" id="perfilRegistro">—</dd>
     </dl>
+  </section>
+
+  <section class="card card-body shadow-sm mb-4">
+    <h2 class="h4">Editar mis datos</h2>
+    <p class="text-secondary">Actualiza tu información. La contraseña solo cambia si completas los tres campos de contraseña.</p>
+    <form id="editProfile" data-validate novalidate>
+      <div class="row">
+        <div class="col-md-6 mb-3"><label for="editNombre" class="form-label">Nombre completo</label><label class="error-message text-danger d-block"></label><input id="editNombre" class="form-control" data-pattern="name" data-error="Ingresa un nombre válido."></div>
+        <div class="col-md-6 mb-3"><label for="editCorreo" class="form-label">Correo electrónico</label><label class="error-message text-danger d-block"></label><input id="editCorreo" class="form-control" data-pattern="email" data-error="Ingresa un correo válido."></div>
+        <div class="col-md-6 mb-3" id="editTelefonoBox"><label for="editTelefono" class="form-label">Teléfono</label><label class="error-message text-danger d-block"></label><input id="editTelefono" class="form-control" data-pattern="phone" data-error="El teléfono debe tener 10 dígitos."></div>
+        <div class="col-md-6 mb-3 d-none" id="editEmpleadoBox"><label for="editEmpleado" class="form-label">Número de empleado</label><label class="error-message text-danger d-block"></label><input id="editEmpleado" class="form-control" data-pattern="quantity" data-error="Ingresa un número de empleado válido."></div>
+      </div>
+      <hr>
+      <div class="row">
+        <div class="col-md-4 mb-3"><label for="passwordActual" class="form-label">Contraseña actual</label><label class="error-message text-danger d-block"></label><input id="passwordActual" type="password" class="form-control" data-pattern="optionalPassword" data-error="Mínimo 8 caracteres, con al menos una letra y un dígito."></div>
+        <div class="col-md-4 mb-3"><label for="passwordNueva" class="form-label">Nueva contraseña</label><label class="error-message text-danger d-block"></label><input id="passwordNueva" type="password" class="form-control" data-pattern="optionalPassword" data-error="Mínimo 8 caracteres, con al menos una letra y un dígito."></div>
+        <div class="col-md-4 mb-3"><label for="passwordConfirmar" class="form-label">Confirmar nueva contraseña</label><label class="error-message text-danger d-block"></label><input id="passwordConfirmar" type="password" class="form-control" data-pattern="optionalPassword" data-error="Mínimo 8 caracteres, con al menos una letra y un dígito."></div>
+      </div>
+      <div class="d-flex gap-2"><button type="submit" class="btn boton-g">Guardar cambios</button><button type="reset" class="btn btn-outline-secondary">Limpiar</button></div>
+    </form>
   </section>
 
   <section>
@@ -31,7 +52,7 @@
   </section>
 </main>
 <footer data-site-footer class="footer-institucional py-4"></footer>
-<script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js"></script><script>
+<script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js?v=20261206-4"></script><script>
 const esc = IPNStore.escapeHtml;
 
 // Estados de un pedido en la base de datos y cómo se muestran al cliente.
@@ -63,20 +84,79 @@ function tracker(estado) {
   }).join("") + '</div>';
 }
 
+let perfilActual = null;
+
 async function drawProfile() {
   try {
     const data = await IPNStore.api("api/perfil.php");
     const u = data.usuario;
+    perfilActual = u;
     document.getElementById("avatarInicial").textContent = (u.nombre || "?").trim().charAt(0).toUpperCase();
     document.getElementById("perfilNombre").textContent = u.nombre;
     document.getElementById("perfilCorreo").textContent = u.correo;
     document.getElementById("perfilRol").textContent = u.rol;
     document.getElementById("perfilTelefono").textContent = u.telefono || "No registrado";
+    document.getElementById("perfilEmpleado").textContent = u.numero_empleado || "No registrado";
     document.getElementById("perfilRegistro").textContent = u.fecha_registro;
+    fillProfileForm(u);
   } catch (e) {
     document.getElementById("perfilNombre").textContent = "No se pudo cargar tu perfil.";
   }
 }
+
+function fillProfileForm(u) {
+  const esCliente = u.rol === "Cliente";
+  document.getElementById("editNombre").value = u.nombre || "";
+  const correo = document.getElementById("editCorreo");
+  correo.value = u.correo || "";
+  correo.dataset.pattern = esCliente ? "email" : "institutionalEmail";
+  correo.dataset.error = esCliente ? "Ingresa un correo válido." : "El correo debe pertenecer al dominio @ipn.mx.";
+  document.getElementById("editTelefono").value = u.telefono || "";
+  document.getElementById("editTelefono").dataset.pattern = esCliente ? "phone" : "optionalPhone";
+  document.getElementById("editEmpleado").value = u.numero_empleado || "";
+  document.getElementById("editTelefonoBox").classList.remove("d-none");
+  document.getElementById("editEmpleadoBox").classList.toggle("d-none", esCliente);
+  document.getElementById("perfilEmpleadoLabel").classList.toggle("d-none", esCliente);
+  document.getElementById("perfilEmpleado").classList.toggle("d-none", esCliente);
+  document.getElementById("passwordActual").value = "";
+  document.getElementById("passwordNueva").value = "";
+  document.getElementById("passwordConfirmar").value = "";
+}
+
+document.getElementById("editProfile").addEventListener("reset", function () {
+  setTimeout(function () { if (perfilActual) fillProfileForm(perfilActual); }, 0);
+});
+document.getElementById("editProfile").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  if (!IPNStore.validateForm(event.target)) return;
+  const actual = document.getElementById("passwordActual").value;
+  const nueva = document.getElementById("passwordNueva").value;
+  const confirmar = document.getElementById("passwordConfirmar").value;
+  if ((actual || nueva || confirmar) && (!actual || !nueva || !confirmar)) {
+    alert("Para cambiar la contraseña completa la actual, la nueva y su confirmación.");
+    return;
+  }
+  if (nueva !== confirmar) {
+    alert("Las contraseñas nuevas no coinciden.");
+    return;
+  }
+  try {
+    const data = await IPNStore.api("api/perfil.php", {
+      method: "PATCH",
+      body: {
+        nombre: document.getElementById("editNombre").value.trim(),
+        correo: document.getElementById("editCorreo").value.trim(),
+        telefono: document.getElementById("editTelefono").value.trim(),
+        numero_empleado: document.getElementById("editEmpleado").value.trim(),
+        password_actual: actual,
+        password_nueva: nueva,
+        password_confirmar: confirmar
+      }
+    });
+    alert(data.mensaje || "Tus datos fueron guardados correctamente.");
+    await drawProfile();
+  } catch (e) { alert(e.message); }
+});
 
 async function drawOrders() {
   const container = document.getElementById("orders");

@@ -51,7 +51,7 @@ Los clientes se registran desde la página de registro. Las contraseñas se guar
 | `/` | Inicio | Público | Presentación, carrusel, categorías y accesos rápidos |
 | `/catalogo/` | Catálogo | Público | Busca, filtra, agrega productos y ajusta cantidades con controles − / + |
 | `/carrito/` | Carrito y pago | Cliente autenticado | Muestra totales, pago simulado y mis pedidos |
-| `/perfil/` | Mi perfil | Cliente autenticado | Datos de la cuenta y compras con su estado (en paquetería, enviado, entregado…) |
+| `/perfil/` | Mi perfil | Sesión | Datos de la cuenta, edición de datos/contraseña y compras con su estado |
 | `/login/` | Inicio de sesión | Público | Identifica clientes y trabajadores |
 | `/registro/` | Registro | Público | Muestra los datos para Aceptar/Modificar antes de crear la cuenta de cliente |
 | `/admin-login/` | Acceso administrativo | Público | Inicio de sesión de administrador |
@@ -84,7 +84,7 @@ Todos los endpoints responden JSON y usan consultas preparadas (PDO). La sesión
 | `api/pedidos.php?accion=mis-pedidos` | GET | Cliente | Pedidos del usuario con su detalle |
 | `api/trabajadores.php` | GET/POST | Admin | Lista y registra trabajadores (contraseña cifrada) |
 | `api/usuarios.php` | GET/POST/DELETE | Admin | Lista usuarios, crea clientes o trabajadores y elimina uno (no a sí mismo ni con pedidos o movimientos) |
-| `api/perfil.php` | GET | Sesión | Datos del usuario para "Mi perfil" (nombre, correo, teléfono, rol y registro) |
+| `api/perfil.php` | GET/PATCH | Sesión | Consulta y actualiza datos del usuario; cambio de contraseña con verificación de la actual |
 | `api/movimientos.php` | GET | Trabajador/Admin | Historial de movimientos de inventario |
 | `api/catalogos.php?tipo=` | GET | Público | Listas de `categorias`, `colores` y `metodos_pago` |
 | `api/subir_imagen.php` | POST | Trabajador/Admin | Sube la imagen de un producto a `imgs/` (PNG/JPG/GIF/SVG, máx. 2 MB) |
@@ -97,7 +97,7 @@ Tablas: `roles`, `categorias`, `colores`, `metodos_pago`, `usuarios`, `productos
 
 Reglas que se hacen cumplir en la base:
 
-- Los pedidos nacen con estado `PENDIENTE` (con tarjeta simulada exitosa pasan a `PAGADO`).
+- El único método de pago en línea es tarjeta simulada; los pedidos nuevos nacen con estado `PAGADO`.
 - Los movimientos llevan signo: `VENTA` negativo, `REABASTECIMIENTO` positivo, `AJUSTE` distinto de cero.
 - Un producto en oferta siempre tiene descuento mayor que cero, y sin oferta el descuento es cero.
 - El precio de cada línea de pedido queda guardado (`precio_unitario`), así que un cambio de precio no altera pedidos anteriores.
@@ -153,7 +153,7 @@ El rol viene de la tabla `roles` de la base de datos. El dominio del correo **no
 ├── index.html                 Inicio y carrusel
 ├── catalogo/index.html        Catálogo, filtros y carrito
 ├── carrito/index.html         Pago simulado y mis pedidos
-├── perfil/index.html          Mi perfil: datos de la cuenta y compras con estado
+├── perfil/index.html          Mi perfil: datos, edición de cuenta y compras con estado
 ├── login/index.html           Inicio de sesión de cliente/trabajador
 ├── registro/index.html        Registro de cuenta
 ├── admin-login/index.html     Inicio de sesión administrativo
