@@ -57,16 +57,24 @@
     return data;
   }
   async function addToCart(codigo, cantidad) {
-    return api("api/carrito.php", { method: "POST", body: { codigo: codigo, cantidad: cantidad || 1 } });
+    const data = await api("api/carrito.php", { method: "POST", body: { codigo: codigo, cantidad: cantidad || 1 } });
+    updateCartBadge();
+    return data;
   }
   async function setCartQty(codigo, cantidad) {
-    return api("api/carrito.php", { method: "PATCH", body: { codigo: codigo, cantidad: cantidad } });
+    const data = await api("api/carrito.php", { method: "PATCH", body: { codigo: codigo, cantidad: cantidad } });
+    updateCartBadge();
+    return data;
   }
   async function removeFromCart(codigo) {
-    return api("api/carrito.php?codigo=" + encodeURIComponent(codigo), { method: "DELETE" });
+    const data = await api("api/carrito.php?codigo=" + encodeURIComponent(codigo), { method: "DELETE" });
+    updateCartBadge();
+    return data;
   }
   async function clearCart() {
-    return api("api/carrito.php?accion=vaciar", { method: "DELETE" });
+    const data = await api("api/carrito.php?accion=vaciar", { method: "DELETE" });
+    updateCartBadge();
+    return data;
   }
 
   const money = function (value) { return "$" + Number(value).toFixed(2) + " MXN"; };
@@ -95,7 +103,7 @@
         '<span class="nombre-tienda"><a href="' + root + '" class="link-navbar"><span class="nombre-tienda-linea1">IPN Store</span></a><a href="https://www.escom.ipn.mx/" class="link-navbar"><span class="nombre-tienda-linea2">ESCOM · IPN</span></a></span></div>' +
         '<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"><span class="navbar-toggler-icon"></span></button>' +
         '<div class="collapse navbar-collapse" id="menuPrincipal"><ul class="navbar-nav ms-auto"><li class="nav-item"><a class="nav-link" href="' + root + '">Inicio</a></li>' +
-        '<li class="nav-item"><a class="nav-link" href="' + root + 'catalogo/">Catálogo</a></li><li class="nav-item"><a class="nav-link" href="' + root + 'carrito/" aria-label="Carrito de compras"><span aria-hidden="true">🛒</span><span class="visually-hidden">Carrito de compras</span> <span class="badge bg-light text-dark" data-cart-count>0</span></a></li><li class="nav-item" data-role-nav></li>' +
+        '<li class="nav-item"><a class="nav-link" href="' + root + 'catalogo/">Catálogo</a></li><li class="nav-item"><a class="nav-link" href="' + root + 'carrito/" aria-label="Carrito de compras"><span aria-hidden="true">🛒</span><span class="visually-hidden">Carrito de compras</span> <span class="badge bg-light text-dark" data-cart-count>0</span></a></li><li class="nav-item" data-profile-nav></li><li class="nav-item" data-role-nav></li>' +
         '<li class="nav-item"><a class="nav-link" href="' + root + 'login/" data-session-link>Iniciar sesión</a></li></ul></div></div></nav></div>';
     }
     document.querySelectorAll("[data-site-footer]").forEach(function (footer) {
@@ -107,6 +115,10 @@
       if (!session || session.rol_js === "cliente") { item.innerHTML = ""; return; }
       const isAdmin = session.rol_js === "admin";
       item.innerHTML = '<a class="nav-link" href="' + root + (isAdmin ? "panel-admin/" : "panel-trabajador/") + '">' + (isAdmin ? "Administrador" : "Trabajador") + "</a>";
+    });
+    document.querySelectorAll("[data-profile-nav]").forEach(function (item) {
+      if (!session) { item.innerHTML = ""; return; }
+      item.innerHTML = '<a class="nav-link" href="' + root + 'perfil/">Mi perfil</a>';
     });
     document.querySelectorAll("[data-session-link]").forEach(function (link) {
       if (session) {
@@ -168,7 +180,7 @@
     api: api, getSession: getSession, logout: logout,
     getProducts: getProducts, getCart: getCart,
     addToCart: addToCart, setCartQty: setCartQty, removeFromCart: removeFromCart, clearCart: clearCart,
-    money: money, escapeHtml: escapeHtml, validateForm: validateForm
+    money: money, escapeHtml: escapeHtml, validateForm: validateForm, updateCartBadge: updateCartBadge
   };
   window.addEventListener("DOMContentLoaded", function () { renderChrome(); bindForms(); });
 })();

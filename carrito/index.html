@@ -9,7 +9,7 @@
     <div class="row g-4">
       <section class="col-lg-7">
         <div class="card shadow-sm"><div class="card-body"><h2 class="h4">Artículos a comprar</h2><div id="cart"></div><div id="totals" class="border-top mt-3 pt-3"></div><button id="emptyCart" class="btn btn-outline-secondary btn-sm mt-3">Vaciar carrito</button></div></div>
-        <div class="card shadow-sm mt-4"><div class="card-body"><h2 class="h4">Mis pedidos</h2><div id="orders"><p class="text-muted">Cargando tus pedidos…</p></div></div></div>
+        <div class="card shadow-sm mt-4"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h4 mb-0">Mis pedidos</h2><a class="btn btn-sm btn-outline-secondary" href="../perfil/">Ver en Mi perfil</a></div><div id="orders"><p class="text-muted">Cargando tus pedidos…</p></div></div></div>
       </section>
       <section class="col-lg-5"><form id="checkout" class="card card-body shadow-sm" data-validate data-action="checkout" novalidate>
         <h2 class="h4">Método de pago</h2><div class="mb-3"><label for="paymentMethod" class="form-label">Método de pago</label><select id="paymentMethod" class="form-select"><option value="Tarjeta">Tarjeta de crédito o débito</option><option value="Transferencia">Transferencia bancaria</option><option value="Efectivo">Efectivo en tienda</option></select></div>
@@ -34,7 +34,7 @@
           <div class="row"><div class="col-7 mb-3"><label for="expiry" class="form-label">Vencimiento</label><label class="error-message text-danger d-block"></label><input id="expiry" class="form-control" placeholder="MM/AA" maxlength="5" data-pattern="expiry" data-error="Usa el formato MM/AA."></div><div class="col-5 mb-3"><label for="cvv" class="form-label">CVV</label><label class="error-message text-danger d-block"></label><input id="cvv" class="form-control" inputmode="numeric" placeholder="123" maxlength="4" data-pattern="cvv" data-error="Usa 3 o 4 dígitos."></div></div>
         </div>
         <h2 class="h4 mt-2">Ubicación de entrega</h2><div class="mb-3"><label for="address" class="form-label">Dirección</label><label class="error-message text-danger d-block"></label><input id="address" class="form-control" placeholder="Calle, número y colonia" data-pattern="address" data-error="Ingresa una dirección válida."></div><div class="row"><div class="col-7 mb-3"><label for="city" class="form-label">Ciudad</label><label class="error-message text-danger d-block"></label><input id="city" class="form-control" data-pattern="name" data-error="Ingresa una ciudad válida."></div><div class="col-5 mb-3"><label for="postalCode" class="form-label">C.P.</label><label class="error-message text-danger d-block"></label><input id="postalCode" class="form-control" inputmode="numeric" data-pattern="postalCode" data-error="Usa 5 dígitos."></div></div>
-        <button class="btn boton-g w-100 mt-2">Confirmar y pagar</button><small class="text-muted mt-3">Pago simulado: no se realiza ningún cargo real ni se almacenan datos bancarios.</small>
+        <button class="btn boton-g w-100 mt-2">Confirmar y pagar</button><button type="reset" class="btn btn-outline-secondary w-100 mt-2">Limpiar</button><small class="text-muted mt-3">Pago simulado: no se realiza ningún cargo real ni se almacenan datos bancarios.</small>
       </form></section>
     </div>
   </div>
@@ -174,6 +174,7 @@ async function checkout(form) {
     document.getElementById("orderState").textContent = pedido.estado;
     document.getElementById("successView").classList.remove("d-none");
     drawOrders();
+    IPNStore.updateCartBadge();
   } catch (e) {
     processing.classList.add("d-none");
     document.getElementById("checkoutView").classList.remove("d-none");

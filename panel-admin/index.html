@@ -13,10 +13,11 @@
       <div class="mb-3"><label for="workerEmail" class="form-label">Correo institucional</label><label class="error-message text-danger d-block"></label><input id="workerEmail" class="form-control" data-pattern="institutionalEmail" data-error="El correo debe pertenecer al dominio @ipn.mx."></div>
       <div class="mb-3"><label for="workerNumber" class="form-label">Número de empleado</label><label class="error-message text-danger d-block"></label><input id="workerNumber" class="form-control" data-pattern="quantity" data-error="Ingresa un número de empleado válido."></div>
       <div class="mb-3"><label for="workerPassword" class="form-label">Contraseña</label><label class="error-message text-danger d-block"></label><input id="workerPassword" type="password" class="form-control" data-pattern="password" data-error="Mínimo 8 caracteres, con al menos una letra y un dígito."></div>
-      <button class="btn boton-g">Registrar trabajador</button>
+      <div class="d-flex gap-2"><button class="btn boton-g">Registrar trabajador</button><button type="reset" class="btn btn-outline-secondary">Limpiar</button></div>
     </form>
   </section>
   <section class="card card-body shadow-sm mt-4"><h2 class="h4">Trabajadores registrados</h2><div id="workersList"><p class="text-muted">Cargando…</p></div></section>
+  <section class="card card-body shadow-sm mt-4"><h2 class="h4">Usuarios registrados</h2><p class="text-secondary">Clientes, trabajadores y administradores. No se puede eliminar un usuario que ya tenga pedidos o movimientos registrados.</p><div id="usersList"><p class="text-muted">Cargando…</p></div></section>
 </main>
 <footer data-site-footer class="footer-institucional py-4"></footer>
 <script src="../scripts/bootstrap.bundle.min.js"></script>
@@ -103,7 +104,33 @@ document.getElementById("worker").addEventListener("submit", async function (eve
   } catch (e) { alert(e.message); }
 });
 
-document.addEventListener("DOMContentLoaded", function () { draw(); drawWorkers(); });
+async function drawUsers() {
+  const container = document.getElementById("usersList");
+  try {
+    const data = await IPNStore.api("api/usuarios.php");
+    if (!data.usuarios.length) { container.innerHTML = '<p class="text-muted">No hay usuarios registrados.</p>'; return; }
+    container.innerHTML = '<div class="table-responsive"><table class="table table-hover"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Registro</th><th>Acción</th></tr></thead><tbody>' +
+      data.usuarios.map(function (u) {
+        return '<tr><td>' + esc(u.nombre) + '</td><td>' + esc(u.correo) + '</td><td>' + esc(u.rol) + '</td><td>' + esc(u.fecha_registro) + '</td><td><button class="btn btn-sm btn-outline-danger delete-user" data-id="' + u.id_usuario + '" data-nombre="' + esc(u.nombre) + '">Eliminar</button></td></tr>';
+      }).join("") + '</tbody></table></div>';
+  } catch (e) {
+    container.innerHTML = '<p class="text-danger">' + esc(e.message) + '</p>';
+  }
+}
+
+document.getElementById("usersList").addEventListener("click", async function (event) {
+  const button = event.target.closest(".delete-user");
+  if (!button) return;
+  if (!confirm("¿Eliminar al usuario " + button.dataset.nombre + "?")) return;
+  try {
+    await IPNStore.api("api/usuarios.php?id=" + encodeURIComponent(button.dataset.id), { method: "DELETE" });
+    alert("Usuario eliminado.");
+    drawUsers();
+    drawWorkers();
+  } catch (e) { alert(e.message); }
+});
+
+document.addEventListener("DOMContentLoaded", function () { draw(); drawWorkers(); drawUsers(); });
 </script>
 </body>
 </html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi perfil | IPN Store</title><link href="../styles/bootstrap.min.css" rel="stylesheet"><link href="../styles/estilos.css" rel="stylesheet"></head>
+<body data-root="../"><script>(function () { fetch("../api/auth/sesion.php", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) { if (!d.usuario) location.replace("../login/"); }).catch(function () { location.replace("../login/"); }); })();</script>
+<header data-site-nav></header>
+<main class="container py-4">
+  <h1 class="mb-4">Mi perfil</h1>
+
+  <section class="card card-body shadow-sm mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold" style="width: 64px; height: 64px; font-size: 1.75rem;" id="avatarInicial">?</div>
+      <div>
+        <h2 class="h4 mb-1" id="perfilNombre">Cargando…</h2>
+        <p class="mb-0 text-secondary" id="perfilCorreo"></p>
+      </div>
+      <span class="badge bg-secondary ms-auto" id="perfilRol"></span>
+    </div>
+    <hr>
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Teléfono</dt><dd class="col-sm-9" id="perfilTelefono">—</dd>
+      <dt class="col-sm-3">Miembro desde</dt><dd class="col-sm-9" id="perfilRegistro">—</dd>
+    </dl>
+  </section>
+
+  <section>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h4 mb-0">Mis compras</h2>
+      <a class="btn boton-g btn-sm" href="../catalogo/">Seguir comprando</a>
+    </div>
+    <div id="orders"><p class="text-muted">Cargando tus compras…</p></div>
+  </section>
+</main>
+<footer data-site-footer class="footer-institucional py-4"></footer>
+<script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js"></script><script>
+const esc = IPNStore.escapeHtml;
+
+// Estados de un pedido en la base de datos y cómo se muestran al cliente.
+// PENDIENTE nace cuando el pago no es con tarjeta; PAGADO cuando el pago
+// simulado con tarjeta fue exitoso. El resto lo actualiza el almacén.
+const ESTADOS = {
+  PENDIENTE: { icono: "⏳", texto: "Pendiente de pago", clase: "bg-warning text-dark", paso: 1, nota: "Tu pedido está registrado. Cuando se confirme el pago lo preparamos." },
+  PAGADO: { icono: "📦", texto: "En paquetería", clase: "bg-info text-dark", paso: 2, nota: "Tu pago fue confirmado. Estamos preparando tu pedido." },
+  ENVIADO: { icono: "🚚", texto: "Enviado", clase: "bg-primary", paso: 3, nota: "Tu pedido va en camino a tu domicilio." },
+  ENTREGADO: { icono: "✅", texto: "Entregado", clase: "bg-success", paso: 4, nota: "Tu pedido fue entregado. ¡Gracias por comprar en IPN Store!" },
+  CANCELADO: { icono: "❌", texto: "Cancelado", clase: "bg-danger", paso: 0, nota: "Este pedido fue cancelado." }
+};
+const PASOS = [
+  { icono: "🧾", texto: "Pedido recibido" },
+  { icono: "📦", texto: "En paquetería" },
+  { icono: "🚚", texto: "Enviado" },
+  { icono: "✅", texto: "Entregado" }
+];
+
+function tracker(estado) {
+  const info = ESTADOS[estado] || ESTADOS.PENDIENTE;
+  if (estado === "CANCELADO") {
+    return '<div class="alert alert-danger mb-0">' + info.icono + ' ' + esc(info.nota) + '</div>';
+  }
+  return '<div class="d-flex flex-wrap gap-2 my-3">' + PASOS.map(function (paso, i) {
+    const activo = i < info.paso;
+    return '<div class="flex-fill text-center border rounded p-2 ' + (activo ? "bg-light border-success" : "text-muted") + '">' +
+      '<div style="font-size: 1.5rem;">' + paso.icono + '</div><div class="small ' + (activo ? "fw-bold text-success" : "") + '">' + paso.texto + '</div></div>';
+  }).join("") + '</div>';
+}
+
+async function drawProfile() {
+  try {
+    const data = await IPNStore.api("api/perfil.php");
+    const u = data.usuario;
+    document.getElementById("avatarInicial").textContent = (u.nombre || "?").trim().charAt(0).toUpperCase();
+    document.getElementById("perfilNombre").textContent = u.nombre;
+    document.getElementById("perfilCorreo").textContent = u.correo;
+    document.getElementById("perfilRol").textContent = u.rol;
+    document.getElementById("perfilTelefono").textContent = u.telefono || "No registrado";
+    document.getElementById("perfilRegistro").textContent = u.fecha_registro;
+  } catch (e) {
+    document.getElementById("perfilNombre").textContent = "No se pudo cargar tu perfil.";
+  }
+}
+
+async function drawOrders() {
+  const container = document.getElementById("orders");
+  try {
+    const data = await IPNStore.api("api/pedidos.php?accion=mis-pedidos");
+    if (!data.pedidos.length) {
+      container.innerHTML = '<div class="card card-body shadow-sm text-center"><p class="mb-2">Aún no tienes compras.</p><a class="btn boton-g" href="../catalogo/">Explorar el catálogo</a></div>';
+      return;
+    }
+    container.innerHTML = data.pedidos.map(function (p) {
+      const info = ESTADOS[p.estado] || ESTADOS.PENDIENTE;
+      const detalle = p.detalle.map(function (d) {
+        return '<div class="d-flex justify-content-between small"><span>' + esc(d.nombre) + ' × ' + d.cantidad + '</span><span>' + IPNStore.money(d.precio_unitario * d.cantidad) + '</span></div>';
+      }).join("");
+      return '<article class="card shadow-sm mb-3"><div class="card-body">' +
+        '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><div><strong>Pedido #' + p.id_pedido + '</strong> <span class="text-muted small">' + esc(p.fecha_pedido) + ' · ' + esc(p.metodo_pago) + '</span></div>' +
+        '<span class="badge ' + info.clase + '">' + info.icono + ' ' + info.texto + '</span></div>' +
+        tracker(p.estado) +
+        '<p class="small text-muted mb-2">' + esc(info.nota) + '</p>' +
+        detalle +
+        '<div class="d-flex justify-content-between border-top mt-2 pt-2"><span class="text-muted small">Subtotal ' + IPNStore.money(p.subtotal) + ' + IVA ' + IPNStore.money(p.iva) + '</span><strong>Total: ' + IPNStore.money(p.total) + '</strong></div>' +
+        '</div></article>';
+    }).join("");
+  } catch (e) {
+    container.innerHTML = '<p class="text-danger">' + esc(e.message) + '</p>';
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () { drawProfile(); drawOrders(); });
+</script></body></html>
