@@ -5,7 +5,7 @@
 // GET    ?accion=stats                                 estadísticas (Administrador)
 // GET    ?codigo=IPN-001                               detalle de un producto
 // POST   (Trabajador o Administrador)                   crear producto
-// PATCH  (Administrador)                               cambiar precio
+// PATCH  (Administrador)                               actualizar producto completo
 // DELETE ?codigo=IPN-001 (Administrador)               eliminar producto
 // POST   ?accion=reabastecer (Trabajador o Admin)      sumar stock + movimiento
 require_once __DIR__ . '/helpers.php';
@@ -143,7 +143,7 @@ if ($metodo === 'POST') {
     if (!preg_match('/^IPN-\d+$/', $codigo)) {
         error(400, 'Usa el formato IPN-016 seguido de uno o más números.');
     }
-    if (!preg_match('/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{3,}$/', $nombre)) {
+    if (!preg_match('/^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s=².\-]{3,}$/u', $nombre)) {
         error(400, 'Ingresa un nombre válido.');
     }
     if (mb_strlen($descripcion) < 10) {
@@ -191,21 +191,92 @@ if ($metodo === 'POST') {
     }
 }
 
-// ---------- Cambiar precio (Administrador) ----------
+// ---------- Actualizar producto (Administrador) ----------
+// Acepta la actualización completa del CRUD. Si solo llega el precio, se
+// conserva el comportamiento anterior para no romper clientes existentes.
 if ($metodo === 'PATCH') {
     $usuario = exigirRol('Administrador');
     $datos = cuerpoJson();
-    $codigo = trim($datos['codigo'] ?? '');
-    $precio = $datos['precio'] ?? null;
+    $codigo = strtoupper(trim($datos['codigo'] ?? ''));
+    if (!preg_match('/^IPN-\d+$/', $codigo)) {
+        error(400, 'Falta el código del producto.');
+    }
+
+    $stmt = $pdo->prepare('SELECT * FROM productos WHERE codigo = ?');
+    $stmt->execute([$codigo]);
+    $actual = $stmt->fetch();
+    if (!$actual) {
+        error(404, 'Producto no encontrado.');
+    }
+
+    $nombre = array_key_exists('nombre', $datos) ? trim($datos['nombre']) : $actual['nombre'];
+    $descripcion = array_key_exists('descripcion', $datos) ? trim($datos['descripcion']) : $actual['descripcion'];
+    $precio = array_key_exists('precio', $datos) ? $datos['precio'] : $actual['precio'];
+    $stock = array_key_exists('stock', $datos) ? $datos['stock'] : $actual['stock'];
+    $imagen = array_key_exists('imagen', $datos) && trim($datos['imagen']) !== '' ? trim($datos['imagen']) : $actual['imagen'];
+    $enOferta = array_key_exists('en_oferta', $datos) ? (!empty($datos['en_oferta']) ? 1 : 0) : (int) $actual['en_oferta'];
+    $descuento = array_key_exists('porcentaje_descuento', $datos) ? (int) $datos['porcentaje_descuento'] : (int) $actual['porcentaje_descuento'];
+
+    if (!preg_match('/^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s=².\-]{3,}$/u', $nombre)) {
+        error(400, 'Ingresa un nombre válido.');
+    }
+    if (mb_strlen($descripcion) < 10) {
+        error(400, 'Escribe una descripción de al menos 10 caracteres.');
+    }
     if (!is_numeric($precio) || (float) $precio <= 0) {
         error(400, 'Ingresa un precio positivo con hasta dos decimales.');
     }
-    $stmt = $pdo->prepare('UPDATE productos SET precio = ? WHERE codigo = ?');
-    $stmt->execute([(float) $precio, $codigo]);
-    if ($stmt->rowCount() === 0) {
-        error(404, 'Producto no encontrado.');
+    if (!is_numeric($stock) || (int) $stock < 0 || (float) $stock != (int) $stock) {
+        error(400, 'Ingresa una cantidad entera de existencias.');
     }
-    ok(['mensaje' => 'Precio actualizado.']);
+    if (!preg_match('/\.(png|jpe?g|gif|svg)$/i', $imagen)) {
+        error(400, 'Selecciona una imagen válida (PNG, JPG, GIF o SVG).');
+    }
+    if ($enOferta && ($descuento <= 0 || $descuento > 100)) {
+        error(400, 'Si el producto está en oferta, el descuento debe ser entre 1 y 100.');
+    }
+    if (!$enOferta) {
+        $descuento = 0;
+    }
+
+    try {
+        $idCategoria = (int) $actual['id_categoria'];
+        if (array_key_exists('categoria', $datos)) {
+            $stmt = $pdo->prepare('SELECT id_categoria FROM categorias WHERE nombre = ?');
+            $stmt->execute([trim($datos['categoria'])]);
+            $cat = $stmt->fetch();
+            if (!$cat) {
+                error(400, 'Esa categoría no existe.');
+            }
+            $idCategoria = (int) $cat['id_categoria'];
+        }
+        $idColor = (int) $actual['id_color'];
+        if (array_key_exists('color', $datos)) {
+            $stmt = $pdo->prepare('SELECT id_color FROM colores WHERE nombre = ?');
+            $stmt->execute([trim($datos['color'])]);
+            $col = $stmt->fetch();
+            if (!$col) {
+                error(400, 'Ese color no existe.');
+            }
+            $idColor = (int) $col['id_color'];
+        }
+
+        $pdo->beginTransaction();
+        $stmt = $pdo->prepare('UPDATE productos SET id_categoria = ?, id_color = ?, nombre = ?, descripcion = ?, precio = ?, stock = ?, imagen = ?, en_oferta = ?, porcentaje_descuento = ? WHERE id_producto = ?');
+        $stmt->execute([$idCategoria, $idColor, $nombre, $descripcion, (float) $precio, (int) $stock, $imagen, $enOferta, $descuento, $actual['id_producto']]);
+        $diferenciaStock = (int) $stock - (int) $actual['stock'];
+        if ($diferenciaStock !== 0) {
+            $pdo->prepare('INSERT INTO movimientos_inventario (id_producto, id_usuario, tipo, cantidad) VALUES (?, ?, ?, ?)')
+                ->execute([$actual['id_producto'], $usuario['id_usuario'], 'AJUSTE', $diferenciaStock]);
+        }
+        $pdo->commit();
+        ok(['mensaje' => 'Producto actualizado correctamente.']);
+    } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error(500, 'No se pudo actualizar el producto. Inténtalo de nuevo.');
+    }
 }
 
 // ---------- Eliminar producto (Administrador) ----------

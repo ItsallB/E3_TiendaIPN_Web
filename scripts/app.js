@@ -118,11 +118,11 @@
     });
     document.querySelectorAll("[data-profile-nav]").forEach(function (item) {
       if (!session) { item.innerHTML = ""; return; }
-      item.innerHTML = '<a class="nav-link" href="' + root + 'perfil/">Mi perfil</a>';
+      item.innerHTML = '<a class="nav-link" href="' + root + 'perfil/" title="Mi cuenta">' + escapeHtml(session.nombre || session.correo) + "</a>";
     });
     document.querySelectorAll("[data-session-link]").forEach(function (link) {
       if (session) {
-        link.textContent = session.correo + " (Cerrar sesión)";
+        link.textContent = "Cerrar sesión";
         link.href = "#";
         link.onclick = function (event) { event.preventDefault(); logout(); };
       }
@@ -131,6 +131,7 @@
 
   const patterns = {
     name: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{3,}$/,
+    productName: /^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s=².\-]{3,}$/,
     email: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
     institutionalEmail: /^[a-zA-Z0-9._%+-]+@ipn\.mx$/,
     phone: /^\d{10}$/,
@@ -138,6 +139,7 @@
     category: /.+/,
     description: /^.{10,}$/s,
     image: /\.(png|jpe?g|gif|svg)$/i,
+    optionalImage: /^$|\.(png|jpe?g|gif|svg)$/i,
     price: /^\d+(\.\d{1,2})?$/,
     quantity: /^\d+$/,
     password: /^(?=.*[A-Za-z])(?=.*\d).{8,}$/,

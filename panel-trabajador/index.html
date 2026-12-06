@@ -6,11 +6,11 @@
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><h1 class="mb-0">Panel de trabajador</h1><a class="btn boton-g" href="#nuevo-producto">Registrar nuevo producto</a></div>
   <div id="low" class="alert alert-warning"></div>
   <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Existencias</th><th>Acción</th></tr></thead><tbody id="inventory"></tbody></table></div>
-  <section class="card card-body shadow-sm mt-4"><h2 class="h4">Reabastecer producto</h2><form id="restock" data-validate novalidate><select id="restockId" class="form-select mb-2"></select><input id="restockQty" class="form-control mb-2" placeholder="Unidades" data-pattern="quantity" data-error="Ingresa una cantidad entera mayor que cero."><div class="invalid-feedback"></div><button class="btn boton-g">Reabastecer</button> <button type="reset" class="btn btn-outline-secondary">Limpiar</button></form></section>
+  <section class="card card-body shadow-sm mt-4"><h2 class="h4">Reabastecer producto</h2><form id="restock" data-validate novalidate><div class="mb-2"><label class="error-message text-danger d-block"></label><select id="restockId" class="form-select" data-pattern="code" data-error="Selecciona un producto."></select></div><div class="mb-2"><label class="error-message text-danger d-block"></label><input id="restockQty" class="form-control" placeholder="Unidades" data-pattern="quantity" data-error="Ingresa una cantidad entera mayor que cero."></div><button class="btn boton-g">Reabastecer</button> <button type="reset" class="btn btn-outline-secondary">Limpiar</button></form></section>
   <section id="nuevo-producto" class="card card-body shadow-sm mt-4"><h2 class="h4">Registrar producto</h2><p class="text-secondary">Formulario para registrar un nuevo producto en el inventario.</p>
     <form id="newProduct" class="card card-body shadow-sm" data-validate novalidate autocomplete="off">
       <div class="mb-3"><label for="codigo" class="form-label">Código del producto</label><label class="error-message text-danger d-block"></label><input type="text" class="form-control" id="codigo" name="codigo" placeholder="Ejemplo: IPN-016" data-pattern="code" data-error="Usa el formato IPN-016 seguido de uno o más números."></div>
-      <div class="mb-3"><label for="nombre" class="form-label">Nombre del producto</label><label class="error-message text-danger d-block"></label><input type="text" class="form-control" id="nombre" name="nombre" placeholder="Nombre del producto" data-pattern="name" data-error="Ingresa un nombre válido."></div>
+      <div class="mb-3"><label for="nombre" class="form-label">Nombre del producto</label><label class="error-message text-danger d-block"></label><input type="text" class="form-control" id="nombre" name="nombre" placeholder="Nombre del producto" data-pattern="productName" data-error="Ingresa un nombre válido."></div>
       <div class="row">
         <div class="col-md-6 mb-3"><label for="categoria" class="form-label">Categoría</label><label class="error-message text-danger d-block"></label><select class="form-select" id="categoria" name="categoria" data-pattern="category"><option value="" selected disabled>Selecciona una categoría</option><option>Ropa</option><option>Accesorios</option><option>Souvenirs</option><option>Papelería</option><option>Tecnología</option></select></div>
         <div class="col-md-6 mb-3"><label for="color" class="form-label">Color</label><label class="error-message text-danger d-block"></label><select class="form-select" id="color" name="color" data-pattern="category"><option value="" selected disabled>Selecciona un color</option></select></div>
@@ -18,7 +18,7 @@
       <div class="row"><div class="col-md-6 mb-3"><label for="precio" class="form-label">Precio</label><label class="error-message text-danger d-block"></label><div class="input-group"><span class="input-group-text">$</span><input type="number" class="form-control" id="precio" name="precio" min="0.01" step="0.01" data-pattern="price" data-error="Ingresa un precio positivo con hasta dos decimales."></div></div><div class="col-md-6 mb-3"><label for="existencias" class="form-label">Existencias</label><label class="error-message text-danger d-block"></label><input type="number" class="form-control" id="existencias" name="existencias" min="0" step="1" data-pattern="quantity" data-error="Ingresa una cantidad entera."></div></div>
       <div class="mb-3"><label for="descripcion" class="form-label">Descripción</label><label class="error-message text-danger d-block"></label><textarea class="form-control" id="descripcion" name="descripcion" data-pattern="description" data-error="Escribe una descripción de al menos 10 caracteres."></textarea></div>
       <div class="mb-3 form-check"><input type="checkbox" class="form-check-input" id="enOferta" name="en_oferta"><label class="form-check-label" for="enOferta">En oferta</label></div>
-      <div class="mb-3 d-none" id="descuentoBox"><label for="descuento" class="form-label">Porcentaje de descuento</label><label class="error-message text-danger d-block"></label><input type="number" class="form-control" id="descuento" name="descuento" min="1" max="100" step="1" value="10"></div>
+      <div class="mb-3 d-none" id="descuentoBox"><label for="descuento" class="form-label">Porcentaje de descuento</label><label class="error-message text-danger d-block"></label><input type="number" class="form-control" id="descuento" name="descuento" min="1" max="100" step="1" value="10" data-pattern="quantity" data-error="Ingresa un porcentaje entero entre 1 y 100."></div>
       <div class="mb-4"><label for="imagen" class="form-label">Imagen del producto</label><label class="error-message text-danger d-block"></label><input type="file" class="form-control" id="imagen" name="imagen" accept="image/*" data-pattern="image" data-error="Selecciona una imagen válida."><small class="text-muted">PNG, JPG, GIF o SVG, máximo 2 MB. La imagen se sube al servidor.</small></div>
       <div class="d-flex gap-2"><button type="submit" class="btn btn-primary">Registrar</button><button type="reset" class="btn btn-outline-secondary">Limpiar</button></div>
     </form>
@@ -129,9 +129,12 @@ document.getElementById("newProduct").addEventListener("submit", async function 
     filaConfirmacion("Código", d.codigo) +
     filaConfirmacion("Nombre", d.nombre) +
     filaConfirmacion("Categoría", d.categoria) +
+    filaConfirmacion("Color", d.color) +
     filaConfirmacion("Precio", IPNStore.money(d.precio)) +
     filaConfirmacion("Existencias", d.stock) +
     filaConfirmacion("Descripción", d.descripcion) +
+    filaConfirmacion("En oferta", d.en_oferta ? "Sí" : "No") +
+    (d.en_oferta ? filaConfirmacion("Descuento", d.porcentaje_descuento + "%") : "") +
     filaConfirmacion("Imagen", file.name);
   document.getElementById("nuevo-producto").classList.add("d-none");
   document.getElementById("confirmProduct").classList.remove("d-none");

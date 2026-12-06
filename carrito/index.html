@@ -12,7 +12,7 @@
         <div class="card shadow-sm mt-4"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h4 mb-0">Mis pedidos</h2><a class="btn btn-sm btn-outline-secondary" href="../perfil/">Ver en Mi perfil</a></div><div id="orders"><p class="text-muted">Cargando tus pedidos…</p></div></div></div>
       </section>
       <section class="col-lg-5"><form id="checkout" class="card card-body shadow-sm" data-validate data-action="checkout" novalidate>
-        <h2 class="h4">Método de pago</h2><div class="mb-3"><label for="paymentMethod" class="form-label">Método de pago</label><select id="paymentMethod" class="form-select"><option value="Tarjeta">Tarjeta de crédito o débito</option><option value="Transferencia">Transferencia bancaria</option><option value="Efectivo">Efectivo en tienda</option></select></div>
+        <h2 class="h4">Método de pago</h2><div class="mb-3"><label for="paymentMethod" class="form-label">Método de pago</label><label class="error-message text-danger d-block"></label><select id="paymentMethod" class="form-select" data-pattern="category" data-error="Selecciona un método de pago."><option value="Tarjeta">Tarjeta de crédito o débito</option><option value="Transferencia">Transferencia bancaria</option><option value="Efectivo">Efectivo en tienda</option></select></div>
         <div id="cardFields">
           <div class="tarjeta mb-3" id="cardPreview">
             <div class="tarjeta-inner">

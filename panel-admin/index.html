@@ -5,17 +5,53 @@
 <header data-site-nav></header>
 <main class="container py-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><h1 class="mb-0">Panel de administración</h1><a class="btn boton-g" href="../panel-trabajador/#nuevo-producto">Registrar nuevo producto</a></div>
-  <div id="stats" class="row g-3 mb-4"></div>
-  <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead><tbody id="adminProducts"></tbody></table></div>
-  <section class="card card-body shadow-sm mt-4"><h2 class="h4">Registrar trabajador</h2>
-    <form id="worker" data-validate novalidate>
-      <div class="mb-3"><label for="workerName" class="form-label">Nombre completo</label><label class="error-message text-danger d-block"></label><input id="workerName" class="form-control" data-pattern="name" data-error="Ingresa un nombre válido."></div>
-      <div class="mb-3"><label for="workerEmail" class="form-label">Correo institucional</label><label class="error-message text-danger d-block"></label><input id="workerEmail" class="form-control" data-pattern="institutionalEmail" data-error="El correo debe pertenecer al dominio @ipn.mx."></div>
-      <div class="mb-3"><label for="workerNumber" class="form-label">Número de empleado</label><label class="error-message text-danger d-block"></label><input id="workerNumber" class="form-control" data-pattern="quantity" data-error="Ingresa un número de empleado válido."></div>
-      <div class="mb-3"><label for="workerPassword" class="form-label">Contraseña</label><label class="error-message text-danger d-block"></label><input id="workerPassword" type="password" class="form-control" data-pattern="password" data-error="Mínimo 8 caracteres, con al menos una letra y un dígito."></div>
-      <div class="d-flex gap-2"><button class="btn boton-g">Registrar trabajador</button><button type="reset" class="btn btn-outline-secondary">Limpiar</button></div>
+  <div id="stats" class="row g-3 my-4"></div>
+
+  <section class="card card-body shadow-sm">
+    <h2 class="h4">Inventario</h2>
+    <p class="text-secondary">Información completa de los productos registrados. Los cambios se reflejan en el inventario y en el catálogo.</p>
+    <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Código</th><th>Imagen</th><th>Producto</th><th>Categoría</th><th>Color</th><th>Precio</th><th>Existencias</th><th>Descripción</th><th>Acciones</th></tr></thead><tbody id="adminProducts"></tbody></table></div>
+  </section>
+
+  <section id="editProductSection" class="card card-body shadow-sm mt-4 d-none">
+    <h2 class="h4">Actualizar producto</h2>
+    <form id="editProduct" data-validate novalidate autocomplete="off">
+      <div class="row">
+        <div class="col-md-6 mb-3"><label for="editCodigo" class="form-label">Código del producto</label><label class="error-message text-danger d-block"></label><input id="editCodigo" class="form-control" readonly data-pattern="code" data-error="Código inválido."></div>
+        <div class="col-md-6 mb-3"><label for="editNombre" class="form-label">Nombre del producto</label><label class="error-message text-danger d-block"></label><input id="editNombre" class="form-control" data-pattern="productName" data-error="Ingresa un nombre válido."></div>
+        <div class="col-md-6 mb-3"><label for="editCategoria" class="form-label">Categoría</label><label class="error-message text-danger d-block"></label><select id="editCategoria" class="form-select" data-pattern="category" data-error="Selecciona una categoría."><option value="" disabled>Selecciona una categoría</option><option>Ropa</option><option>Accesorios</option><option>Souvenirs</option><option>Papelería</option><option>Tecnología</option></select></div>
+        <div class="col-md-6 mb-3"><label for="editColor" class="form-label">Color</label><label class="error-message text-danger d-block"></label><select id="editColor" class="form-select" data-pattern="category" data-error="Selecciona un color."><option value="" disabled>Selecciona un color</option></select></div>
+        <div class="col-md-6 mb-3"><label for="editPrecio" class="form-label">Precio</label><label class="error-message text-danger d-block"></label><div class="input-group"><span class="input-group-text">$</span><input id="editPrecio" type="number" min="0.01" step="0.01" class="form-control" data-pattern="price" data-error="Ingresa un precio positivo con hasta dos decimales."></div></div>
+        <div class="col-md-6 mb-3"><label for="editExistencias" class="form-label">Existencias</label><label class="error-message text-danger d-block"></label><input id="editExistencias" type="number" min="0" step="1" class="form-control" data-pattern="quantity" data-error="Ingresa una cantidad entera."></div>
+      </div>
+      <div class="mb-3"><label for="editDescripcion" class="form-label">Descripción</label><label class="error-message text-danger d-block"></label><textarea id="editDescripcion" class="form-control" data-pattern="description" data-error="Escribe una descripción de al menos 10 caracteres."></textarea></div>
+      <div class="mb-3 form-check"><input type="checkbox" class="form-check-input" id="editEnOferta"><label class="form-check-label" for="editEnOferta">En oferta</label></div>
+      <div class="mb-3 d-none" id="editDescuentoBox"><label for="editDescuento" class="form-label">Porcentaje de descuento</label><label class="error-message text-danger d-block"></label><input id="editDescuento" type="number" min="1" max="100" step="1" class="form-control" data-pattern="quantity" data-error="Ingresa un porcentaje entero entre 1 y 100."></div>
+      <div class="mb-4"><label for="editImagen" class="form-label">Imagen del producto</label><label class="error-message text-danger d-block"></label><input id="editImagen" type="file" class="form-control" accept="image/*" data-pattern="optionalImage" data-error="Selecciona una imagen válida."><small class="text-muted">Imagen actual: <span id="editImagenActual"></span>. Déjalo vacío para conservarla.</small></div>
+      <div class="d-flex flex-wrap gap-2"><button type="submit" class="btn btn-primary">Actualizar</button><button type="reset" class="btn btn-outline-secondary">Limpiar</button><button type="button" id="cancelEdit" class="btn btn-outline-secondary">Cancelar</button></div>
     </form>
   </section>
+
+  <section id="registerUserSection" class="card card-body shadow-sm mt-4"><h2 class="h4">Registrar usuario</h2>
+    <p class="text-secondary">El administrador puede dar de alta clientes y trabajadores encargados del almacén.</p>
+    <form id="worker" data-validate novalidate>
+      <div class="mb-3"><label for="userRole" class="form-label">Tipo de usuario</label><label class="error-message text-danger d-block"></label><select id="userRole" class="form-select" data-pattern="category" data-error="Selecciona un tipo de usuario."><option value="Trabajador" selected>Trabajador</option><option value="Cliente">Cliente</option></select></div>
+      <div class="mb-3"><label for="workerName" class="form-label">Nombre completo</label><label class="error-message text-danger d-block"></label><input id="workerName" class="form-control" data-pattern="name" data-error="Ingresa un nombre válido."></div>
+      <div class="mb-3"><label for="workerEmail" id="workerEmailLabel" class="form-label">Correo institucional</label><label class="error-message text-danger d-block"></label><input id="workerEmail" class="form-control" data-pattern="institutionalEmail" data-error="El correo debe pertenecer al dominio @ipn.mx."></div>
+      <div class="mb-3" id="workerNumberBox"><label for="workerNumber" class="form-label">Número de empleado</label><label class="error-message text-danger d-block"></label><input id="workerNumber" class="form-control" data-pattern="quantity" data-error="Ingresa un número de empleado válido."></div>
+      <div class="mb-3 d-none" id="userPhoneBox"><label for="userPhone" class="form-label">Teléfono</label><label class="error-message text-danger d-block"></label><input id="userPhone" class="form-control" data-pattern="phone" data-error="El teléfono debe tener 10 dígitos."></div>
+      <div class="mb-3"><label for="workerPassword" class="form-label">Contraseña</label><label class="error-message text-danger d-block"></label><input id="workerPassword" type="password" class="form-control" data-pattern="password" data-error="Mínimo 8 caracteres, con al menos una letra y un dígito."></div>
+      <div class="d-flex gap-2"><button class="btn boton-g">Registrar</button><button type="reset" class="btn btn-outline-secondary">Limpiar</button></div>
+    </form>
+  </section>
+
+  <section id="confirmUser" class="card card-body shadow-sm mt-4 d-none" aria-live="polite">
+    <h2 class="h4">Confirmar registro</h2>
+    <p id="confirmUserGreeting"></p>
+    <dl class="row mb-4" id="confirmUserData"></dl>
+    <div class="d-flex gap-2"><button id="confirmUserAccept" class="btn boton-g">Aceptar</button><button id="confirmUserEdit" class="btn btn-outline-secondary">Modificar</button></div>
+  </section>
+
   <section class="card card-body shadow-sm mt-4"><h2 class="h4">Trabajadores registrados</h2><div id="workersList"><p class="text-muted">Cargando…</p></div></section>
   <section class="card card-body shadow-sm mt-4"><h2 class="h4">Usuarios registrados</h2><p class="text-secondary">Clientes, trabajadores y administradores. No se puede eliminar un usuario que ya tenga pedidos o movimientos registrados.</p><div id="usersList"><p class="text-muted">Cargando…</p></div></section>
 </main>
@@ -24,15 +60,19 @@
 <script src="../scripts/app.js"></script>
 <script>
 const esc = IPNStore.escapeHtml;
+let productsCache = [];
+let productBeingEdited = null;
+let pendingUser = null;
 
 async function draw() {
   let products = [];
   try {
     products = await IPNStore.getProducts({});
   } catch (e) {
-    document.getElementById("adminProducts").innerHTML = '<tr><td colspan="5" class="text-danger">' + esc(e.message) + '</td></tr>';
+    document.getElementById("adminProducts").innerHTML = '<tr><td colspan="9" class="text-danger">' + esc(e.message) + '</td></tr>';
     return;
   }
+  productsCache = products;
   let stats = { productos: products.length, valor_inventario: 0, stock_bajo: 0, categorias: 0, pedidos: 0 };
   try {
     const data = await IPNStore.api("api/productos.php?accion=stats");
@@ -41,15 +81,172 @@ async function draw() {
   stats.valor_inventario = products.reduce(function (sum, p) { return sum + p.precio * p.stock; }, 0);
   stats.stock_bajo = products.filter(function (p) { return p.stock <= 5; }).length;
   document.getElementById("stats").innerHTML =
-    '<div class="col-md-3"><div class="card card-body"><b>Productos</b><strong>' + stats.productos + '</strong></div></div>' +
-    '<div class="col-md-3"><div class="card card-body"><b>Valor inventario</b><strong>' + IPNStore.money(stats.valor_inventario) + '</strong></div></div>' +
-    '<div class="col-md-3"><div class="card card-body"><b>Stock bajo</b><strong>' + stats.stock_bajo + '</strong></div></div>' +
-    '<div class="col-md-3"><div class="card card-body"><b>Categorías</b><strong>' + stats.categorias + '</strong></div></div>' +
-    '<div class="col-md-3"><div class="card card-body"><b>Pedidos</b><strong>' + stats.pedidos + '</strong></div></div>';
+    '<div class="col-md-4"><div class="card card-body h-100"><b>Productos con existencias bajas</b><strong>' + stats.stock_bajo + '</strong></div></div>' +
+    '<div class="col-md-4"><div class="card card-body h-100"><b>Cantidad de productos</b><strong>' + stats.productos + '</strong></div></div>' +
+    '<div class="col-md-4"><div class="card card-body h-100"><b>Monto invertido</b><strong>' + IPNStore.money(stats.valor_inventario) + '</strong></div></div>' +
+    '<div class="col-md-6"><div class="card card-body h-100"><b>Categorías</b><strong>' + stats.categorias + '</strong></div></div>' +
+    '<div class="col-md-6"><div class="card card-body h-100"><b>Pedidos</b><strong>' + stats.pedidos + '</strong></div></div>';
   document.getElementById("adminProducts").innerHTML = products.map(function (p) {
-    return '<tr><td>' + esc(p.nombre) + '</td><td>' + esc(p.categoria) + '</td><td><button class="btn btn-sm btn-outline-primary price-button" data-id="' + p.id + '">' + IPNStore.money(p.precio) + '</button></td><td>' + p.stock + '</td><td><button class="btn btn-sm btn-outline-danger delete-button" data-id="' + p.id + '">Eliminar</button></td></tr>';
-  }).join("");
+    return '<tr><td>' + esc(p.id) + '</td><td><img src="../imgs/' + esc(p.imagen) + '" alt="' + esc(p.nombre) + '" width="56" height="42" style="object-fit:cover"></td><td>' + esc(p.nombre) + '</td><td>' + esc(p.categoria) + '</td><td>' + esc(p.color) + '</td><td>' + IPNStore.money(p.precio) + '</td><td>' + p.stock + '</td><td>' + esc(p.descripcion) + '</td><td><div class="d-flex flex-wrap gap-1"><button class="btn btn-sm btn-outline-primary edit-button" data-id="' + p.id + '">Editar</button><button class="btn btn-sm btn-outline-danger delete-button" data-id="' + p.id + '">Eliminar</button></div></td></tr>';
+  }).join("") || '<tr><td colspan="9" class="text-muted">No hay productos registrados.</td></tr>';
 }
+
+async function loadEditColors() {
+  try {
+    const data = await IPNStore.api("api/catalogos.php?tipo=colores");
+    document.getElementById("editColor").innerHTML = '<option value="" disabled>Selecciona un color</option>' +
+      data.items.map(function (c) { return '<option>' + esc(c.nombre) + '</option>'; }).join("");
+    if (productBeingEdited) document.getElementById("editColor").value = productBeingEdited.color;
+  } catch (e) { /* el color actual se conserva si el catálogo no carga */ }
+}
+
+function fillEditForm(product) {
+  productBeingEdited = product;
+  document.getElementById("editCodigo").value = product.id;
+  document.getElementById("editNombre").value = product.nombre;
+  document.getElementById("editCategoria").value = product.categoria;
+  document.getElementById("editColor").value = product.color;
+  document.getElementById("editPrecio").value = product.precio;
+  document.getElementById("editExistencias").value = product.stock;
+  document.getElementById("editDescripcion").value = product.descripcion;
+  document.getElementById("editEnOferta").checked = !!product.en_oferta;
+  document.getElementById("editDescuento").value = product.porcentaje_descuento || 10;
+  document.getElementById("editDescuentoBox").classList.toggle("d-none", !product.en_oferta);
+  document.getElementById("editImagen").value = "";
+  document.getElementById("editImagenActual").textContent = product.imagen;
+}
+
+document.getElementById("adminProducts").addEventListener("click", async function (event) {
+  const button = event.target.closest("button[data-id]");
+  if (!button) return;
+  const id = button.dataset.id;
+  if (button.classList.contains("edit-button")) {
+    const product = productsCache.find(function (p) { return p.id === id; });
+    if (!product) return;
+    fillEditForm(product);
+    document.getElementById("editProductSection").classList.remove("d-none");
+    document.getElementById("editProductSection").scrollIntoView({ behavior: "smooth" });
+  } else if (button.classList.contains("delete-button")) {
+    if (!confirm("¿Eliminar este producto?")) return;
+    try {
+      await IPNStore.api("api/productos.php?codigo=" + encodeURIComponent(id), { method: "DELETE" });
+      alert("Producto eliminado.");
+      draw();
+    } catch (e) { alert(e.message); }
+  }
+});
+
+document.getElementById("editEnOferta").addEventListener("change", function (event) {
+  document.getElementById("editDescuentoBox").classList.toggle("d-none", !event.target.checked);
+});
+document.getElementById("cancelEdit").addEventListener("click", function () {
+  document.getElementById("editProductSection").classList.add("d-none");
+  productBeingEdited = null;
+});
+document.getElementById("editProduct").addEventListener("reset", function () {
+  setTimeout(function () { if (productBeingEdited) fillEditForm(productBeingEdited); }, 0);
+});
+document.getElementById("editProduct").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  if (!IPNStore.validateForm(event.target)) return;
+  try {
+    let imagen = productBeingEdited ? productBeingEdited.imagen : "";
+    const file = document.getElementById("editImagen").files[0];
+    if (file) {
+      const formData = new FormData();
+      formData.append("imagen", file);
+      const upload = await IPNStore.api("api/subir_imagen.php", { method: "POST", body: formData });
+      imagen = upload.imagen;
+    }
+    await IPNStore.api("api/productos.php", {
+      method: "PATCH",
+      body: {
+        codigo: document.getElementById("editCodigo").value,
+        nombre: document.getElementById("editNombre").value.trim(),
+        categoria: document.getElementById("editCategoria").value,
+        color: document.getElementById("editColor").value,
+        precio: Number(document.getElementById("editPrecio").value),
+        stock: Number(document.getElementById("editExistencias").value),
+        descripcion: document.getElementById("editDescripcion").value.trim(),
+        en_oferta: document.getElementById("editEnOferta").checked,
+        porcentaje_descuento: Number(document.getElementById("editDescuento").value) || 0,
+        imagen: imagen
+      }
+    });
+    alert("Producto actualizado correctamente.");
+    document.getElementById("editProductSection").classList.add("d-none");
+    productBeingEdited = null;
+    draw();
+  } catch (e) { alert(e.message); }
+});
+
+function updateUserRoleFields() {
+  const isWorker = document.getElementById("userRole").value === "Trabajador";
+  document.getElementById("workerNumberBox").classList.toggle("d-none", !isWorker);
+  document.getElementById("userPhoneBox").classList.toggle("d-none", isWorker);
+  const email = document.getElementById("workerEmail");
+  email.dataset.pattern = isWorker ? "institutionalEmail" : "email";
+  email.dataset.error = isWorker ? "El correo debe pertenecer al dominio @ipn.mx." : "Ingresa un correo válido.";
+  document.getElementById("workerEmailLabel").textContent = isWorker ? "Correo institucional" : "Correo electrónico";
+}
+document.getElementById("userRole").addEventListener("change", updateUserRoleFields);
+document.getElementById("worker").addEventListener("reset", function () {
+  setTimeout(updateUserRoleFields, 0);
+});
+
+function filaConfirmacion(etiqueta, valor) {
+  return '<dt class="col-sm-4">' + etiqueta + '</dt><dd class="col-sm-8">' + esc(String(valor)) + '</dd>';
+}
+
+document.getElementById("worker").addEventListener("submit", async function (event) {
+  event.preventDefault();
+  if (!IPNStore.validateForm(event.target)) return;
+  pendingUser = {
+    rol: document.getElementById("userRole").value,
+    nombre: document.getElementById("workerName").value.trim(),
+    correo: document.getElementById("workerEmail").value.trim(),
+    numero_empleado: document.getElementById("workerNumber").value.trim(),
+    telefono: document.getElementById("userPhone").value.trim(),
+    password: document.getElementById("workerPassword").value
+  };
+  const session = await IPNStore.getSession();
+  document.getElementById("confirmUserGreeting").textContent = "Hola " + (session ? session.nombre : "") + ", el usuario que estás registrando es:";
+  document.getElementById("confirmUserData").innerHTML =
+    filaConfirmacion("Tipo de usuario", pendingUser.rol) +
+    filaConfirmacion("Nombre", pendingUser.nombre) +
+    filaConfirmacion("Correo", pendingUser.correo) +
+    (pendingUser.rol === "Trabajador"
+      ? filaConfirmacion("Número de empleado", pendingUser.numero_empleado)
+      : filaConfirmacion("Teléfono", pendingUser.telefono)) +
+    filaConfirmacion("Contraseña", "••••••••");
+  document.getElementById("registerUserSection").classList.add("d-none");
+  document.getElementById("confirmUser").classList.remove("d-none");
+  document.getElementById("confirmUser").scrollIntoView({ behavior: "smooth" });
+});
+
+document.getElementById("confirmUserEdit").addEventListener("click", function () {
+  document.getElementById("confirmUser").classList.add("d-none");
+  document.getElementById("registerUserSection").classList.remove("d-none");
+});
+document.getElementById("confirmUserAccept").addEventListener("click", async function () {
+  if (!pendingUser) return;
+  this.disabled = true;
+  try {
+    await IPNStore.api("api/usuarios.php", { method: "POST", body: pendingUser });
+    alert("Tus datos fueron guardados correctamente.");
+    pendingUser = null;
+    document.getElementById("worker").reset();
+    updateUserRoleFields();
+    document.getElementById("confirmUser").classList.add("d-none");
+    document.getElementById("registerUserSection").classList.remove("d-none");
+    drawWorkers();
+    drawUsers();
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    this.disabled = false;
+  }
+});
 
 async function drawWorkers() {
   const container = document.getElementById("workersList");
@@ -63,55 +260,14 @@ async function drawWorkers() {
   }
 }
 
-document.getElementById("adminProducts").addEventListener("click", async function (event) {
-  const id = event.target.dataset.id;
-  if (!id) return;
-  if (event.target.classList.contains("price-button")) {
-    const value = prompt("Nuevo precio:");
-    if (value === null) return;
-    if (!/^\d+(\.\d{1,2})?$/.test(value || "")) { alert("Precio inválido."); return; }
-    try {
-      await IPNStore.api("api/productos.php", { method: "PATCH", body: { codigo: id, precio: Number(value) } });
-      alert("Precio actualizado.");
-      draw();
-    } catch (e) { alert(e.message); }
-  } else if (event.target.classList.contains("delete-button")) {
-    if (!confirm("¿Eliminar este producto?")) return;
-    try {
-      await IPNStore.api("api/productos.php?codigo=" + encodeURIComponent(id), { method: "DELETE" });
-      alert("Producto eliminado.");
-      draw();
-    } catch (e) { alert(e.message); }
-  }
-});
-
-document.getElementById("worker").addEventListener("submit", async function (event) {
-  event.preventDefault();
-  if (!IPNStore.validateForm(event.target)) return;
-  try {
-    await IPNStore.api("api/trabajadores.php", {
-      method: "POST",
-      body: {
-        nombre: document.getElementById("workerName").value,
-        correo: document.getElementById("workerEmail").value,
-        numero_empleado: document.getElementById("workerNumber").value,
-        password: document.getElementById("workerPassword").value
-      }
-    });
-    alert("Trabajador registrado correctamente.");
-    event.target.reset();
-    drawWorkers();
-  } catch (e) { alert(e.message); }
-});
-
 async function drawUsers() {
   const container = document.getElementById("usersList");
   try {
     const data = await IPNStore.api("api/usuarios.php");
     if (!data.usuarios.length) { container.innerHTML = '<p class="text-muted">No hay usuarios registrados.</p>'; return; }
-    container.innerHTML = '<div class="table-responsive"><table class="table table-hover"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Registro</th><th>Acción</th></tr></thead><tbody>' +
+    container.innerHTML = '<div class="table-responsive"><table class="table table-hover"><thead><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Rol</th><th>Registro</th><th>Acción</th></tr></thead><tbody>' +
       data.usuarios.map(function (u) {
-        return '<tr><td>' + esc(u.nombre) + '</td><td>' + esc(u.correo) + '</td><td>' + esc(u.rol) + '</td><td>' + esc(u.fecha_registro) + '</td><td><button class="btn btn-sm btn-outline-danger delete-user" data-id="' + u.id_usuario + '" data-nombre="' + esc(u.nombre) + '">Eliminar</button></td></tr>';
+        return '<tr><td>' + esc(u.nombre) + '</td><td>' + esc(u.correo) + '</td><td>' + esc(u.telefono || "") + '</td><td>' + esc(u.rol) + '</td><td>' + esc(u.fecha_registro) + '</td><td><button class="btn btn-sm btn-outline-danger delete-user" data-id="' + u.id_usuario + '" data-nombre="' + esc(u.nombre) + '">Eliminar</button></td></tr>';
       }).join("") + '</tbody></table></div>';
   } catch (e) {
     container.innerHTML = '<p class="text-danger">' + esc(e.message) + '</p>';
@@ -130,7 +286,7 @@ document.getElementById("usersList").addEventListener("click", async function (e
   } catch (e) { alert(e.message); }
 });
 
-document.addEventListener("DOMContentLoaded", function () { draw(); drawWorkers(); drawUsers(); });
+document.addEventListener("DOMContentLoaded", function () { draw(); drawWorkers(); drawUsers(); loadEditColors(); updateUserRoleFields(); });
 </script>
 </body>
 </html>
