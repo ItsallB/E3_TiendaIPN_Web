@@ -1,1 +1,83 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verificación | IPN Store</title><link href="../styles/bootstrap.min.css" rel="stylesheet"><link href="../styles/estilos.css" rel="stylesheet"></head><body data-root="../"><header data-site-nav></header><main class="container py-5"><div class="formulario-proyecto mx-auto card card-body shadow-sm"><h1>Verificación de seguridad</h1><p>Código: <strong id="code"></strong></p><form id="captcha" data-validate novalidate><input id="answer" class="form-control mb-3" placeholder="Escribe el código"><button class="btn boton-g">Verificar</button></form></div></main><footer data-site-footer class="footer-institucional py-4"></footer><script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js"></script><script>const code=Math.random().toString(36).slice(2,8).toUpperCase();document.getElementById("code").textContent=code;document.getElementById("captcha").addEventListener("submit",e=>{e.preventDefault();if(document.getElementById("answer").value.toUpperCase()!==code){alert("Código incorrecto.");return}const p=JSON.parse(sessionStorage.getItem("ipnPending")||"{}");sessionStorage.setItem("ipnSession",JSON.stringify(p));alert("Verificación exitosa para "+p.email+" ("+p.role+").");location.href=p.destination||"../"});</script></body></html>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verificación | IPN Store</title><link href="../styles/bootstrap.min.css" rel="stylesheet"><link href="../styles/estilos.css" rel="stylesheet"></head>
+<body data-root="../"><header data-site-nav></header>
+<main class="container py-5"><div class="formulario-proyecto mx-auto">
+  <h1>Verificación de seguridad</h1>
+  <p class="text-secondary">Confirma que no eres un robot para activar tu sesión.</p>
+
+  <!-- Captcha simulado estilo reCAPTCHA v2: solo imita el aspecto del widget
+       real. No se conecta con Google ni verifica nada fuera de esta página. -->
+  <div class="recaptcha-widget" role="group" aria-label="Verificación de seguridad simulada">
+    <div class="recaptcha-main">
+      <div class="recaptcha-check" id="captchaCheck" role="checkbox" tabindex="0" aria-checked="false" aria-label="No soy un robot">
+        <span class="recaptcha-spinner" aria-hidden="true"></span>
+        <svg class="recaptcha-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="recaptcha-text">No soy un robot</span>
+    </div>
+    <div class="recaptcha-brand">
+      <svg class="recaptcha-logo" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#4285f4" d="M24 6a18 18 0 0 1 15.6 9.1l-6.5 3.7A10.5 10.5 0 0 0 24 13.5V6z"/>
+        <path fill="#ea4335" d="M39.6 15.1A18 18 0 0 1 42 24c0 3.2-.8 6.2-2.3 8.8l-6.4-3.9A10.5 10.5 0 0 0 34.5 24c0-1.9-.5-3.6-1.4-5.2l6.5-3.7z"/>
+        <path fill="#fbbc05" d="M39.7 32.8A18 18 0 0 1 24 42c-6.8 0-12.7-3.7-15.9-9.3l6.6-3.7a10.5 10.5 0 0 0 9.3 5.5c2 0 3.9-.5 5.5-1.5l6.4 3.9-3.2-4.1z"/>
+        <path fill="#34a853" d="M8.1 32.7A18 18 0 0 1 6 24c0-3.2.8-6.2 2.3-8.8l6.4 3.9A10.5 10.5 0 0 0 13.5 24c0 1.9.5 3.6 1.4 5.2l-6.8 3.5z"/>
+        <path fill="#4285f4" d="M24 6v7.5a10.5 10.5 0 0 1 9.1 5.3l6.5-3.7A18 18 0 0 0 24 6z" opacity=".9"/>
+      </svg>
+      <span class="recaptcha-logo-text">reCAPTCHA</span>
+      <span class="recaptcha-links"><a href="#" onclick="return false">Privacidad</a> - <a href="#" onclick="return false">Condiciones</a></span>
+    </div>
+  </div>
+  <p class="text-muted small mt-2">Captcha simulado con fines demostrativos: no se conecta con Google ni verifica nada real. La sesión se activa en el servidor solo si antes iniciaste sesión.</p>
+
+  <div id="captchaError" class="alert alert-danger d-none mt-3"></div>
+  <button id="continueBtn" class="btn boton-g mt-3" disabled>Continuar</button>
+  <a class="btn btn-outline-secondary mt-3 ms-2" href="../login/">Volver al inicio de sesión</a>
+</div></main>
+<footer data-site-footer class="footer-institucional py-4"></footer>
+<script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js"></script><script>
+(function () {
+  const check = document.getElementById("captchaCheck");
+  const button = document.getElementById("continueBtn");
+  const errorBox = document.getElementById("captchaError");
+  let verified = false, checking = false;
+
+  function toggleCheck() {
+    if (verified || checking) return;
+    checking = true;
+    check.classList.add("checking");
+    check.setAttribute("aria-checked", "false");
+    // Pausa breve que imita la verificación del widget real.
+    setTimeout(function () {
+      checking = false;
+      verified = true;
+      check.classList.remove("checking");
+      check.classList.add("checked");
+      check.setAttribute("aria-checked", "true");
+      button.disabled = false;
+    }, 1300);
+  }
+
+  check.addEventListener("click", toggleCheck);
+  check.addEventListener("keydown", function (event) {
+    if (event.key === " " || event.key === "Enter") { event.preventDefault(); toggleCheck(); }
+  });
+
+  button.addEventListener("click", async function () {
+    if (!verified) return;
+    button.disabled = true;
+    button.textContent = "Verificando…";
+    try {
+      await IPNStore.api("api/auth/captcha.php", { method: "POST", body: {} });
+      const session = await IPNStore.getSession();
+      if (!session) throw new Error("No hay sesión activa.");
+      if (session.rol_js === "admin") location.href = "../panel-admin/";
+      else if (session.rol_js === "worker") location.href = "../panel-trabajador/";
+      else location.href = "../";
+    } catch (e) {
+      errorBox.textContent = e.message + " Vuelve a iniciar sesión.";
+      errorBox.classList.remove("d-none");
+      button.disabled = false;
+      button.textContent = "Continuar";
+    }
+  });
+})();
+</script></body></html>

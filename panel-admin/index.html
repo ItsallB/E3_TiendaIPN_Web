@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel administrador | IPN Store</title><link href="../styles/bootstrap.min.css" rel="stylesheet"><link href="../styles/estilos.css" rel="stylesheet"></head>
-<body data-root="../"><script>(function () { const session = JSON.parse(sessionStorage.getItem("ipnSession") || "null"); if (!session || session.role !== "admin") location.replace("../"); })();</script>
+<body data-root="../"><script>(function () { fetch("../api/auth/sesion.php", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) { if (!d.usuario || d.usuario.rol_js !== "admin") location.replace("../"); }).catch(function () { location.replace("../"); }); })();</script>
 <header data-site-nav></header>
 <main class="container py-4">
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><h1 class="mb-0">Panel de administración</h1><a class="btn boton-g" href="../panel-trabajador/#nuevo-producto">Registrar nuevo producto</a></div>
@@ -12,47 +12,125 @@
       <div class="mb-3"><label for="workerName" class="form-label">Nombre completo</label><label class="error-message text-danger d-block"></label><input id="workerName" class="form-control" data-pattern="name" data-error="Ingresa un nombre válido."></div>
       <div class="mb-3"><label for="workerEmail" class="form-label">Correo institucional</label><label class="error-message text-danger d-block"></label><input id="workerEmail" class="form-control" data-pattern="institutionalEmail" data-error="El correo debe pertenecer al dominio @ipn.mx."></div>
       <div class="mb-3"><label for="workerNumber" class="form-label">Número de empleado</label><label class="error-message text-danger d-block"></label><input id="workerNumber" class="form-control" data-pattern="quantity" data-error="Ingresa un número de empleado válido."></div>
-      <div class="mb-3"><label for="workerPassword" class="form-label">Contraseña</label><label class="error-message text-danger d-block"></label><input id="workerPassword" type="password" class="form-control"></div>
-      <button class="btn boton-g">Registrar trabajador</button>
+      <div class="mb-3"><label for="workerPassword" class="form-label">Contraseña</label><label class="error-message text-danger d-block"></label><input id="workerPassword" type="password" class="form-control" data-pattern="password" data-error="Mínimo 8 caracteres, con al menos una letra y un dígito."></div>
+      <div class="d-flex gap-2"><button class="btn boton-g">Registrar trabajador</button><button type="reset" class="btn btn-outline-secondary">Limpiar</button></div>
     </form>
   </section>
+  <section class="card card-body shadow-sm mt-4"><h2 class="h4">Trabajadores registrados</h2><div id="workersList"><p class="text-muted">Cargando…</p></div></section>
+  <section class="card card-body shadow-sm mt-4"><h2 class="h4">Usuarios registrados</h2><p class="text-secondary">Clientes, trabajadores y administradores. No se puede eliminar un usuario que ya tenga pedidos o movimientos registrados.</p><div id="usersList"><p class="text-muted">Cargando…</p></div></section>
 </main>
 <footer data-site-footer class="footer-institucional py-4"></footer>
 <script src="../scripts/bootstrap.bundle.min.js"></script>
 <script src="../scripts/app.js"></script>
 <script>
-function draw() {
-  const products = IPNStore.getProducts();
-  const low = products.filter(function (p) { return p.stock <= 5; }).length;
-  const value = products.reduce(function (sum, p) { return sum + p.price * p.stock; }, 0);
-  document.getElementById("stats").innerHTML = '<div class="col-md-3"><div class="card card-body"><b>Productos</b><strong>' + products.length + '</strong></div></div><div class="col-md-3"><div class="card card-body"><b>Valor inventario</b><strong>' + IPNStore.money(value) + '</strong></div></div><div class="col-md-3"><div class="card card-body"><b>Stock bajo</b><strong>' + low + '</strong></div></div><div class="col-md-3"><div class="card card-body"><b>Categorías</b><strong>4</strong></div></div>';
+const esc = IPNStore.escapeHtml;
+
+async function draw() {
+  let products = [];
+  try {
+    products = await IPNStore.getProducts({});
+  } catch (e) {
+    document.getElementById("adminProducts").innerHTML = '<tr><td colspan="5" class="text-danger">' + esc(e.message) + '</td></tr>';
+    return;
+  }
+  let stats = { productos: products.length, valor_inventario: 0, stock_bajo: 0, categorias: 0, pedidos: 0 };
+  try {
+    const data = await IPNStore.api("api/productos.php?accion=stats");
+    stats = data.stats;
+  } catch (e) { /* si falla, se usan los valores calculados abajo */ }
+  stats.valor_inventario = products.reduce(function (sum, p) { return sum + p.precio * p.stock; }, 0);
+  stats.stock_bajo = products.filter(function (p) { return p.stock <= 5; }).length;
+  document.getElementById("stats").innerHTML =
+    '<div class="col-md-3"><div class="card card-body"><b>Productos</b><strong>' + stats.productos + '</strong></div></div>' +
+    '<div class="col-md-3"><div class="card card-body"><b>Valor inventario</b><strong>' + IPNStore.money(stats.valor_inventario) + '</strong></div></div>' +
+    '<div class="col-md-3"><div class="card card-body"><b>Stock bajo</b><strong>' + stats.stock_bajo + '</strong></div></div>' +
+    '<div class="col-md-3"><div class="card card-body"><b>Categorías</b><strong>' + stats.categorias + '</strong></div></div>' +
+    '<div class="col-md-3"><div class="card card-body"><b>Pedidos</b><strong>' + stats.pedidos + '</strong></div></div>';
   document.getElementById("adminProducts").innerHTML = products.map(function (p) {
-    return '<tr><td>' + IPNStore.escapeHtml(p.name) + '</td><td>' + p.category + '</td><td><button class="btn btn-sm btn-outline-primary price-button" data-id="' + p.id + '">' + IPNStore.money(p.price) + '</button></td><td>' + p.stock + '</td><td><button class="btn btn-sm btn-outline-danger delete-button" data-id="' + p.id + '">Eliminar</button></td></tr>';
+    return '<tr><td>' + esc(p.nombre) + '</td><td>' + esc(p.categoria) + '</td><td><button class="btn btn-sm btn-outline-primary price-button" data-id="' + p.id + '">' + IPNStore.money(p.precio) + '</button></td><td>' + p.stock + '</td><td><button class="btn btn-sm btn-outline-danger delete-button" data-id="' + p.id + '">Eliminar</button></td></tr>';
   }).join("");
 }
-document.getElementById("adminProducts").addEventListener("click", function (event) {
+
+async function drawWorkers() {
+  const container = document.getElementById("workersList");
+  try {
+    const data = await IPNStore.api("api/trabajadores.php");
+    if (!data.trabajadores.length) { container.innerHTML = '<p class="text-muted">No hay trabajadores registrados.</p>'; return; }
+    container.innerHTML = '<div class="table-responsive"><table class="table table-hover"><thead><tr><th>Nombre</th><th>Correo</th><th>Núm. empleado</th><th>Registro</th></tr></thead><tbody>' +
+      data.trabajadores.map(function (w) { return '<tr><td>' + esc(w.nombre) + '</td><td>' + esc(w.correo) + '</td><td>' + esc(w.numero_empleado || "") + '</td><td>' + esc(w.fecha_registro) + '</td></tr>'; }).join("") + '</tbody></table></div>';
+  } catch (e) {
+    container.innerHTML = '<p class="text-danger">' + esc(e.message) + '</p>';
+  }
+}
+
+document.getElementById("adminProducts").addEventListener("click", async function (event) {
   const id = event.target.dataset.id;
   if (!id) return;
-  const products = IPNStore.getProducts();
-  const product = products.find(function (p) { return p.id === id; });
   if (event.target.classList.contains("price-button")) {
     const value = prompt("Nuevo precio:");
+    if (value === null) return;
     if (!/^\d+(\.\d{1,2})?$/.test(value || "")) { alert("Precio inválido."); return; }
-    product.price = Number(value); IPNStore.saveProducts(products); alert("Precio actualizado."); draw();
-  } else if (confirm("¿Eliminar " + product.name + "?")) {
-    IPNStore.saveProducts(products.filter(function (p) { return p.id !== id; })); alert("Producto eliminado: " + product.name); draw();
+    try {
+      await IPNStore.api("api/productos.php", { method: "PATCH", body: { codigo: id, precio: Number(value) } });
+      alert("Precio actualizado.");
+      draw();
+    } catch (e) { alert(e.message); }
+  } else if (event.target.classList.contains("delete-button")) {
+    if (!confirm("¿Eliminar este producto?")) return;
+    try {
+      await IPNStore.api("api/productos.php?codigo=" + encodeURIComponent(id), { method: "DELETE" });
+      alert("Producto eliminado.");
+      draw();
+    } catch (e) { alert(e.message); }
   }
 });
-document.getElementById("worker").onsubmit = function (event) {
+
+document.getElementById("worker").addEventListener("submit", async function (event) {
   event.preventDefault();
   if (!IPNStore.validateForm(event.target)) return;
-  const inputs = event.target.querySelectorAll("input");
-  const workers = JSON.parse(localStorage.getItem("ipnWorkers") || "[]");
-  workers.push({ name: inputs[0].value, email: inputs[1].value, employee: inputs[2].value });
-  localStorage.setItem("ipnWorkers", JSON.stringify(workers));
-  alert("Trabajador registrado: " + inputs[0].value); event.target.reset();
-};
-document.addEventListener("DOMContentLoaded", draw);
+  try {
+    await IPNStore.api("api/trabajadores.php", {
+      method: "POST",
+      body: {
+        nombre: document.getElementById("workerName").value,
+        correo: document.getElementById("workerEmail").value,
+        numero_empleado: document.getElementById("workerNumber").value,
+        password: document.getElementById("workerPassword").value
+      }
+    });
+    alert("Trabajador registrado correctamente.");
+    event.target.reset();
+    drawWorkers();
+  } catch (e) { alert(e.message); }
+});
+
+async function drawUsers() {
+  const container = document.getElementById("usersList");
+  try {
+    const data = await IPNStore.api("api/usuarios.php");
+    if (!data.usuarios.length) { container.innerHTML = '<p class="text-muted">No hay usuarios registrados.</p>'; return; }
+    container.innerHTML = '<div class="table-responsive"><table class="table table-hover"><thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Registro</th><th>Acción</th></tr></thead><tbody>' +
+      data.usuarios.map(function (u) {
+        return '<tr><td>' + esc(u.nombre) + '</td><td>' + esc(u.correo) + '</td><td>' + esc(u.rol) + '</td><td>' + esc(u.fecha_registro) + '</td><td><button class="btn btn-sm btn-outline-danger delete-user" data-id="' + u.id_usuario + '" data-nombre="' + esc(u.nombre) + '">Eliminar</button></td></tr>';
+      }).join("") + '</tbody></table></div>';
+  } catch (e) {
+    container.innerHTML = '<p class="text-danger">' + esc(e.message) + '</p>';
+  }
+}
+
+document.getElementById("usersList").addEventListener("click", async function (event) {
+  const button = event.target.closest(".delete-user");
+  if (!button) return;
+  if (!confirm("¿Eliminar al usuario " + button.dataset.nombre + "?")) return;
+  try {
+    await IPNStore.api("api/usuarios.php?id=" + encodeURIComponent(button.dataset.id), { method: "DELETE" });
+    alert("Usuario eliminado.");
+    drawUsers();
+    drawWorkers();
+  } catch (e) { alert(e.message); }
+});
+
+document.addEventListener("DOMContentLoaded", function () { draw(); drawWorkers(); drawUsers(); });
 </script>
 </body>
 </html>
