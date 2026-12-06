@@ -49,14 +49,14 @@ Los clientes se registran desde la página de registro. Las contraseñas se guar
 | Ruta | Página | Acceso | Descripción |
 |---|---|---|---|
 | `/` | Inicio | Público | Presentación, carrusel, categorías y accesos rápidos |
-| `/catalogo/` | Catálogo | Público | Busca, filtra y agrega productos al carrito |
+| `/catalogo/` | Catálogo | Público | Busca, filtra, agrega productos y ajusta cantidades con controles − / + |
 | `/carrito/` | Carrito y pago | Cliente autenticado | Muestra totales, pago simulado y mis pedidos |
 | `/perfil/` | Mi perfil | Cliente autenticado | Datos de la cuenta y compras con su estado (en paquetería, enviado, entregado…) |
 | `/login/` | Inicio de sesión | Público | Identifica clientes y trabajadores |
-| `/registro/` | Registro | Público | Crea una cuenta de cliente en la base de datos |
+| `/registro/` | Registro | Público | Muestra los datos para Aceptar/Modificar antes de crear la cuenta de cliente |
 | `/admin-login/` | Acceso administrativo | Público | Inicio de sesión de administrador |
 | `/captcha/` | Verificación | Pendiente de login | Captcha simulado estilo reCAPTCHA y activación de sesión |
-| `/panel-admin/` | Administración | Solo `admin` | Estadísticas, precios, eliminación, registro de trabajadores y gestión de usuarios |
+| `/panel-admin/` | Administración | Solo `admin` | Indicadores, inventario completo, CRUD de productos, alta confirmada de clientes/trabajadores y gestión de usuarios |
 | `/panel-trabajador/` | Inventario | `worker` o `admin` | Existencias bajas, reabastecimiento, alta de productos con confirmación y movimientos |
 
 ## API (backend PHP)
@@ -74,14 +74,14 @@ Todos los endpoints responden JSON y usan consultas preparadas (PDO). La sesión
 | `api/auth/logout.php` | POST | Sesión | Cierra la sesión |
 | `api/productos.php` | GET | Público | Lista con filtros (`q`, `categoria`, `color`, `precio_max`, `ofertas`), detalle y estadísticas (`?accion=stats`, admin) |
 | `api/productos.php` | POST | Trabajador/Admin | Crea un producto (valida código duplicado, categoría y color) |
-| `api/productos.php` | PATCH | Admin | Cambia el precio de un producto |
+| `api/productos.php` | PATCH | Admin | Actualiza el producto completo (también acepta solo precio) |
 | `api/productos.php` | DELETE | Admin | Elimina un producto (no si ya tiene pedidos) |
 | `api/productos.php?accion=reabastecer` | POST | Trabajador/Admin | Suma stock y registra el movimiento |
 | `api/carrito.php` | GET/POST/PATCH/DELETE | Cliente | Ver, agregar, cambiar cantidad, quitar y vaciar el carrito |
 | `api/pedidos.php` | POST | Cliente | Checkout: calcula subtotal, IVA 16 % y total en el servidor, descuenta stock en una transacción, registra ventas y vacía el carrito |
 | `api/pedidos.php?accion=mis-pedidos` | GET | Cliente | Pedidos del usuario con su detalle |
 | `api/trabajadores.php` | GET/POST | Admin | Lista y registra trabajadores (contraseña cifrada) |
-| `api/usuarios.php` | GET/DELETE | Admin | Lista todos los usuarios y elimina uno (no a sí mismo ni con pedidos o movimientos) |
+| `api/usuarios.php` | GET/POST/DELETE | Admin | Lista usuarios, crea clientes o trabajadores y elimina uno (no a sí mismo ni con pedidos o movimientos) |
 | `api/perfil.php` | GET | Sesión | Datos del usuario para "Mi perfil" (nombre, correo, teléfono, rol y registro) |
 | `api/movimientos.php` | GET | Trabajador/Admin | Historial de movimientos de inventario |
 | `api/catalogos.php?tipo=` | GET | Público | Listas de `categorias`, `colores` y `metodos_pago` |
@@ -182,7 +182,7 @@ Responsabilidades:
 
 - Cliente de la API (`IPNStore.api`) con la sesión de PHP.
 - Sesión actual (`getSession`, `logout`) y contador del carrito. El contador del navbar (`updateCartBadge`) se actualiza después de cada cambio en el carrito (agregar, cambiar cantidad, quitar, vaciar y confirmar la compra), sin recargar la página.
-- El alta de productos pide confirmación antes de guardar: muestra todos los datos ingresados con las opciones Aceptar y Modificar, y solo al aceptar sube la imagen y guarda el producto.
+- El alta de productos y de usuarios pide confirmación antes de guardar: muestra todos los datos ingresados con las opciones Aceptar y Modificar; solo al aceptar se guarda en la base de datos (en productos, también se sube la imagen).
 - Productos y carrito desde la base de datos (`getProducts`, `getCart`, `addToCart`, `setCartQty`, `removeFromCart`, `clearCart`).
 - Renderiza dinámicamente la barra de navegación y el pie institucional.
 - Muestra la opción de panel correspondiente al rol activo.
