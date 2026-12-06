@@ -56,24 +56,29 @@
     const data = await api("api/carrito.php");
     return data;
   }
+  function setCartBadge(cantidad) {
+    document.querySelectorAll("[data-cart-count]").forEach(function (element) {
+      element.textContent = Number(cantidad) || 0;
+    });
+  }
   async function addToCart(codigo, cantidad) {
     const data = await api("api/carrito.php", { method: "POST", body: { codigo: codigo, cantidad: cantidad || 1 } });
-    updateCartBadge();
+    setCartBadge(data.cantidad);
     return data;
   }
   async function setCartQty(codigo, cantidad) {
     const data = await api("api/carrito.php", { method: "PATCH", body: { codigo: codigo, cantidad: cantidad } });
-    updateCartBadge();
+    setCartBadge(data.cantidad);
     return data;
   }
   async function removeFromCart(codigo) {
     const data = await api("api/carrito.php?codigo=" + encodeURIComponent(codigo), { method: "DELETE" });
-    updateCartBadge();
+    setCartBadge(data.cantidad);
     return data;
   }
   async function clearCart() {
     const data = await api("api/carrito.php?accion=vaciar", { method: "DELETE" });
-    updateCartBadge();
+    setCartBadge(0);
     return data;
   }
 
@@ -87,9 +92,9 @@
   async function updateCartBadge() {
     try {
       const cart = await getCart();
-      document.querySelectorAll("[data-cart-count]").forEach(function (element) { element.textContent = cart.cantidad; });
+      setCartBadge(cart.cantidad);
     } catch (e) {
-      document.querySelectorAll("[data-cart-count]").forEach(function (element) { element.textContent = "0"; });
+      setCartBadge(0);
     }
   }
 
@@ -182,7 +187,7 @@
     api: api, getSession: getSession, logout: logout,
     getProducts: getProducts, getCart: getCart,
     addToCart: addToCart, setCartQty: setCartQty, removeFromCart: removeFromCart, clearCart: clearCart,
-    money: money, escapeHtml: escapeHtml, validateForm: validateForm, updateCartBadge: updateCartBadge
+    money: money, escapeHtml: escapeHtml, validateForm: validateForm, updateCartBadge: updateCartBadge, setCartBadge: setCartBadge
   };
   window.addEventListener("DOMContentLoaded", function () { renderChrome(); bindForms(); });
 })();

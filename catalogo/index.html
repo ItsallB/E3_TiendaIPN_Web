@@ -28,7 +28,7 @@ async function render() {
       : '<p class="fw-bold">' + IPNStore.money(p.precio) + '</p>';
     const cantidad = cantidades[p.id] || 0;
     const control = cantidad > 0
-      ? '<div class="mt-auto"><label class="form-label small mb-1">Cantidad en tu carrito</label><div class="input-group"><button class="btn btn-outline-secondary" type="button" aria-label="Quitar uno" onclick="changeQty(\'' + p.id + '\', ' + (cantidad - 1) + ')">−</button><input class="form-control text-center" value="' + cantidad + '" readonly aria-label="Cantidad agregada"><button class="btn btn-outline-secondary" type="button" aria-label="Agregar uno más" ' + (cantidad >= p.stock ? "disabled" : "") + ' onclick="changeQty(\'' + p.id + '\', ' + (cantidad + 1) + ')">+</button></div></div>'
+      ? '<div class="mt-auto"><label class="form-label small mb-1">Cantidad en tu carrito</label><div class="input-group"><button class="btn btn-outline-secondary" type="button" aria-label="Quitar uno" onclick="changeQty(\'' + p.id + '\', ' + (cantidad - 1) + ')">−</button><input class="form-control text-center" type="number" min="0" max="' + p.stock + '" step="1" value="' + cantidad + '" aria-label="Cantidad agregada" onchange="setQtyInput(\'' + p.id + '\', this.value, ' + p.stock + ')"><button class="btn btn-outline-secondary" type="button" aria-label="Agregar uno más" ' + (cantidad >= p.stock ? "disabled" : "") + ' onclick="changeQty(\'' + p.id + '\', ' + (cantidad + 1) + ')">+</button></div></div>'
       : '<button class="btn boton-g mt-auto" ' + (!p.stock ? "disabled" : "") + ' onclick="add(\'' + p.id + '\')">Agregar al carrito</button>';
     return '<div class="col"><article class="card h-100 shadow-sm"><img src="../imgs/' + esc(p.imagen) + '" class="card-img-top" alt="' + esc(p.nombre) + '"><div class="card-body d-flex flex-column"><div><span class="badge bg-secondary">' + esc(p.categoria) + '</span> <span class="badge bg-light text-dark">' + esc(p.color) + '</span></div><h5 class="card-title mt-2">' + esc(p.nombre) + '</h5><p class="card-text">' + esc(p.descripcion) + '</p>' + precio + '<p class="small ' + (p.stock ? "text-success" : "text-danger") + '">' + (p.stock ? "Disponible · " + p.stock + " existencias" : "Agotado") + '</p>' + control + '</div></article></div>';
   }).join("") || '<p class="text-muted">No hay productos con esos filtros.</p>';
@@ -36,15 +36,19 @@ async function render() {
 async function add(id) {
   try {
     await IPNStore.addToCart(id, 1);
-    render();
+    await render();
   } catch (e) { alert(e.message); }
 }
 async function changeQty(id, cantidad) {
   try {
     if (cantidad <= 0) await IPNStore.removeFromCart(id);
     else await IPNStore.setCartQty(id, cantidad);
-    render();
-  } catch (e) { alert(e.message); render(); }
+    await render();
+  } catch (e) { alert(e.message); await render(); }
+}
+async function setQtyInput(id, valor, stock) {
+  const cantidad = Math.max(0, Math.min(stock, Math.floor(Number(valor) || 0)));
+  await changeQty(id, cantidad);
 }
 ["search", "category", "color", "price", "offers"].forEach(function (id) { document.getElementById(id).addEventListener("input", render); });
 document.addEventListener("DOMContentLoaded", render);
