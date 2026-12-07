@@ -1,35 +1,32 @@
 <?php
-// Conexión a la base de datos ipn_store (XAMPP, MySQL/MariaDB en local).
-// Host: localhost — Usuario: root — Contraseña: vacía (la de XAMPP por defecto).
-// Para usarla en cualquier endpoint: require_once __DIR__ . '/conexion.php';
-// y la variable $pdo ya está lista para consultas preparadas.
-//
-// Si la conexión falla y el archivo se cargó desde un endpoint de la API
-// (helpers.php define ES_API), responde con JSON; en caso contrario muestra
-// el mensaje en texto plano (por ejemplo, en test_conexion.php).
+// Conexión a MySQL en XAMPP, como en clase:
+// servidor localhost, usuario root, sin contraseña.
+// La base del proyecto se llama ipn_store.
 
-$host    = 'localhost';
-$db      = 'ipn_store';
-$user    = 'root';
-$pass    = '';
-$charset = 'utf8mb4';
+mysqli_report(MYSQLI_REPORT_OFF);
 
-$dsn = "mysql:host=$host;dbname=$db;charset=$charset";
-$options = [
-    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    PDO::ATTR_EMULATE_PREPARES   => false,
-];
+$servidor = 'localhost';
+$usuario = 'root';
+$pass = '';
+$bd = 'ipn_store';
 
-try {
-    $pdo = new PDO($dsn, $user, $pass, $options);
-} catch (PDOException $e) {
+$conexion = mysqli_connect($servidor, $usuario, $pass, $bd);
+
+if ($conexion == false) {
     http_response_code(500);
     $mensaje = 'Error de conexión a la base de datos. Revisa que en XAMPP estén corriendo Apache y MySQL, y que la base ipn_store exista (impórtala desde phpMyAdmin con database/IPN_STORE_mysql.sql).';
+
+    // Los archivos de la API responden JSON.
+    // test_conexion.php se abre en el navegador y muestra texto.
     if (defined('ES_API')) {
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['ok' => false, 'error' => $mensaje], JSON_UNESCAPED_UNICODE);
+        $respuesta = array();
+        $respuesta['ok'] = false;
+        $respuesta['error'] = $mensaje;
+        echo json_encode($respuesta, JSON_UNESCAPED_UNICODE);
         exit;
     }
     die($mensaje);
 }
+
+mysqli_set_charset($conexion, 'utf8mb4');

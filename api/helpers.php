@@ -1,71 +1,143 @@
 <?php
-// Funciones comunes de la API de IPN Store: sesiones, respuestas JSON y
-// control de roles. Todos los endpoints requieren este archivo primero y
-// después api/conexion.php (que crea $pdo).
-//
-// Roles en la base de datos: Administrador, Trabajador, Cliente.
-// En el frontend se usan: admin, worker, cliente.
+// Funciones cortas que usan los demás PHP.
+// La idea es no repetir en cada archivo lo mismo: responder JSON,
+// leer los datos que manda JavaScript y revisar sesión/rol.
 
-if (session_status() === PHP_SESSION_NONE) {
+if (!isset($_SESSION)) {
     session_start();
 }
 
 define('ES_API', true);
-
 header('Content-Type: application/json; charset=utf-8');
 
+// Manda una respuesta JSON y termina el archivo.
 function responder($codigo, $datos) {
     http_response_code($codigo);
     echo json_encode($datos, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
+// Respuesta de error con el formato que ya espera JavaScript.
 function error($codigo, $mensaje) {
-    responder($codigo, ['ok' => false, 'error' => $mensaje]);
+    $respuesta = array();
+    $respuesta['ok'] = false;
+    $respuesta['error'] = $mensaje;
+    responder($codigo, $respuesta);
 }
 
-function ok($datos = []) {
-    responder(200, array_merge(['ok' => true], $datos));
+// Respuesta correcta. Siempre agrega ok = true.
+function ok($datos = array()) {
+    $respuesta = array();
+    $respuesta['ok'] = true;
+    foreach ($datos as $clave => $valor) {
+        $respuesta[$clave] = $valor;
+    }
+    responder(200, $respuesta);
 }
 
-// Lee el cuerpo JSON de la petición (devuelve [] si no hay o no es válido).
+// JavaScript manda los datos en JSON. Esta función los convierte
+// en un arreglo de PHP, parecido a usar $_POST en un formulario normal.
 function cuerpoJson() {
-    $raw = file_get_contents('php://input');
-    $datos = json_decode($raw, true);
-    return is_array($datos) ? $datos : [];
+    $texto = file_get_contents('php://input');
+    $datos = json_decode($texto, true);
+    if (is_array($datos)) {
+        return $datos;
+    }
+    return array();
+}
+
+// Lee un dato de texto del JSON. Si no viene, regresa texto vacío.
+function textoDato($datos, $campo) {
+    if (!isset($datos[$campo])) {
+        return '';
+    }
+    if (is_array($datos[$campo])) {
+        return '';
+    }
+    return trim((string) $datos[$campo]);
+}
+
+// Ejecuta una consulta preparada con mysqli.
+//
+// En el SQL se ponen signos ?. Por ejemplo:
+//   SELECT * FROM usuarios WHERE correo = ?
+// $tipos dice qué es cada valor: s = texto, i = entero, d = decimal.
+// $valores es la lista de valores que reemplazan los signos ?.
+// Así el dato del usuario no se pega directo en el SQL.
+function ejecutarConsulta($conexion, $sql, $tipos, $valores) {
+    $consulta = mysqli_prepare($conexion, $sql);
+    if ($consulta == false) {
+        return false;
+    }
+
+    if ($tipos != '') {
+        // mysqli_stmt_bind_param pide referencias a las variables.
+        // Este bloque solo pasa la lista $valores a esa función.
+        $referencias = array();
+        $referencias[] = $consulta;
+        $referencias[] = $tipos;
+        for ($i = 0; $i < count($valores); $i++) {
+            $referencias[] = &$valores[$i];
+        }
+        $sePudo = call_user_func_array('mysqli_stmt_bind_param', $referencias);
+        if ($sePudo == false) {
+            return false;
+        }
+    }
+
+    $sePudo = mysqli_stmt_execute($consulta);
+    if ($sePudo == false) {
+        return false;
+    }
+    return $consulta;
 }
 
 function usuarioActual() {
-    return $_SESSION['usuario'] ?? null;
+    if (isset($_SESSION['usuario'])) {
+        return $_SESSION['usuario'];
+    }
+    return null;
 }
 
+// Si no hay sesión activa, se detiene con error 401.
 function exigirSesion() {
     $usuario = usuarioActual();
-    if (!$usuario) {
+    if ($usuario == null) {
         error(401, 'Inicia sesión para continuar.');
     }
     return $usuario;
 }
 
+// $roles puede ser un texto ('Administrador') o una lista de roles.
 function exigirRol($roles) {
     $usuario = exigirSesion();
-    if (!in_array($usuario['rol'], (array) $roles, true)) {
+    if (is_string($roles)) {
+        $roles = array($roles);
+    }
+    if (!in_array($usuario['rol'], $roles)) {
         error(403, 'No tienes permiso para hacer esto.');
     }
     return $usuario;
 }
 
-// Convierte el rol de la base de datos al rol que usa el frontend.
-function rolJs($rolDb) {
-    $mapa = ['Administrador' => 'admin', 'Trabajador' => 'worker', 'Cliente' => 'cliente'];
-    return $mapa[$rolDb] ?? 'cliente';
+// La BD guarda Administrador/Trabajador/Cliente.
+// JavaScript usa admin/worker/cliente.
+function rolJs($rol) {
+    if ($rol == 'Administrador') {
+        return 'admin';
+    }
+    if ($rol == 'Trabajador') {
+        return 'worker';
+    }
+    return 'cliente';
 }
 
-// Precio final de un producto según su oferta (10 % en los productos en oferta).
+// Precio con descuento, si el producto está en oferta.
 function precioFinal($producto) {
     $precio = (float) $producto['precio'];
-    if (!empty($producto['en_oferta']) && (int) $producto['porcentaje_descuento'] > 0) {
-        $precio = $precio * (1 - (int) $producto['porcentaje_descuento'] / 100);
+    $descuento = (int) $producto['porcentaje_descuento'];
+    if ($producto['en_oferta'] == 1 && $descuento > 0) {
+        $precio = $precio - ($precio * $descuento / 100);
     }
     return round($precio, 2);
 }
