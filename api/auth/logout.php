@@ -1,11 +1,15 @@
 <?php
-// POST api/auth/logout.php — cierra la sesión activa.
+// POST api/auth/logout.php
+// Cierra la sesión.
+
 require_once __DIR__ . '/../helpers.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($_SERVER['REQUEST_METHOD'] != 'POST') {
     error(405, 'Método no permitido.');
 }
 
-unset($_SESSION['usuario'], $_SESSION['pendiente']);
+unset($_SESSION['usuario']);
+unset($_SESSION['pendiente']);
 session_destroy();
-ok(['mensaje' => 'Sesión cerrada.']);
+
+ok(array('mensaje' => 'Sesión cerrada.'));

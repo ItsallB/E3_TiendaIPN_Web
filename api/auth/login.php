@@ -1,43 +1,52 @@
 <?php
 // POST api/auth/login.php
-// Verifica el correo y la contraseña contra la base de datos y, si son
-// correctos, guarda la sesión como "pendiente": el captcha simulado la
-// activa (ver api/auth/captcha.php). El rol viene de la base de datos;
-// el dominio del correo NUNCA otorga un rol por sí solo.
+// Revisa correo y contraseña. Si están bien, guarda una sesión
+// "pendiente". Todavía falta pasar el captcha simulado.
+
 require_once __DIR__ . '/../helpers.php';
 require_once __DIR__ . '/../conexion.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($_SERVER['REQUEST_METHOD'] != 'POST') {
     error(405, 'Método no permitido.');
 }
 
 $datos = cuerpoJson();
-$correo   = trim($datos['correo'] ?? '');
-$password = $datos['password'] ?? '';
+$correo = textoDato($datos, 'correo');
+$password = '';
+if (isset($datos['password']) && is_string($datos['password'])) {
+    $password = $datos['password'];
+}
 
-if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || $password === '') {
+if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || $password == '') {
     error(400, 'Ingresa tu correo y tu contraseña.');
 }
 
-try {
-    $stmt = $pdo->prepare('SELECT u.id_usuario, u.nombre_completo, u.correo, u.password_hash, r.nombre AS rol FROM usuarios u JOIN roles r ON r.id_rol = u.id_rol WHERE u.correo = ?');
-    $stmt->execute([$correo]);
-    $usuario = $stmt->fetch();
-
-    if (!$usuario || !password_verify($password, $usuario['password_hash'])) {
-        error(401, 'Correo o contraseña incorrectos.');
-    }
-
-    // Sesión pendiente de verificación (captcha). Todavía no es sesión activa.
-    $_SESSION['pendiente'] = [
-        'id_usuario' => (int) $usuario['id_usuario'],
-        'nombre'     => $usuario['nombre_completo'],
-        'correo'     => $usuario['correo'],
-        'rol'        => $usuario['rol'],
-    ];
-    unset($_SESSION['usuario']);
-
-    ok(['mensaje' => 'Credenciales correctas. Completa la verificación.']);
-} catch (PDOException $e) {
+// Se busca el usuario y su rol. El rol sale de la base de datos,
+// no del dominio del correo.
+$sql = 'SELECT u.id_usuario, u.nombre_completo, u.correo, u.password_hash,
+        r.nombre AS rol
+        FROM usuarios u
+        JOIN roles r ON r.id_rol = u.id_rol
+        WHERE u.correo = ?';
+$consulta = ejecutarConsulta($conexion, $sql, 's', array($correo));
+if ($consulta == false) {
     error(500, 'No se pudo iniciar sesión. Inténtalo de nuevo.');
 }
+
+$resultado = mysqli_stmt_get_result($consulta);
+$usuario = mysqli_fetch_assoc($resultado);
+
+if ($usuario == null || !password_verify($password, $usuario['password_hash'])) {
+    error(401, 'Correo o contraseña incorrectos.');
+}
+
+// Sesión pendiente de captcha. Aún no es la sesión activa.
+$pendiente = array();
+$pendiente['id_usuario'] = (int) $usuario['id_usuario'];
+$pendiente['nombre'] = $usuario['nombre_completo'];
+$pendiente['correo'] = $usuario['correo'];
+$pendiente['rol'] = $usuario['rol'];
+$_SESSION['pendiente'] = $pendiente;
+unset($_SESSION['usuario']);
+
+ok(array('mensaje' => 'Credenciales correctas. Completa la verificación.'));

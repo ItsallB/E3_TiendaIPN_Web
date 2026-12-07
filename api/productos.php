@@ -1,144 +1,261 @@
 <?php
 // api/productos.php — catálogo e inventario.
 //
-// GET    ?q=&categoria=&color=&precio_max=&ofertas=1   lista pública con filtros
-// GET    ?accion=stats                                 estadísticas (Administrador)
-// GET    ?codigo=IPN-001                               detalle de un producto
-// POST   (Trabajador o Administrador)                   crear producto
-// PATCH  (Administrador)                               actualizar producto completo
-// DELETE ?codigo=IPN-001 (Administrador)               eliminar producto
-// POST   ?accion=reabastecer (Trabajador o Admin)      sumar stock + movimiento
+// GET                         lista pública con filtros
+// GET ?codigo=IPN-001         detalle de un producto
+// GET ?accion=stats           estadísticas (Administrador)
+// POST                        crear producto (Trabajador/Admin)
+// POST ?accion=reabastecer    sumar stock (Trabajador/Admin)
+// PATCH                       editar producto (Administrador)
+// DELETE ?codigo=IPN-001      eliminar producto (Administrador)
+
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/conexion.php';
 
-function filaProducto($fila) {
-    $fila['id'] = $fila['codigo'];
-    $fila['precio'] = (float) $fila['precio'];
-    $fila['precio_final'] = precioFinal($fila);
-    $fila['stock'] = (int) $fila['stock'];
-    $fila['en_oferta'] = (int) $fila['en_oferta'] === 1;
-    $fila['porcentaje_descuento'] = (int) $fila['porcentaje_descuento'];
-    $fila['activo'] = (int) $fila['activo'] === 1;
-    unset($fila['codigo']);
-    return $fila;
+$metodo = $_SERVER['REQUEST_METHOD'];
+$accion = '';
+if (isset($_GET['accion'])) {
+    $accion = $_GET['accion'];
 }
 
-function consultaProductos($pdo) {
-    return 'SELECT p.id_producto, p.codigo, c.nombre AS categoria, co.nombre AS color,
-        p.nombre, p.descripcion, p.precio, p.stock, p.imagen, p.en_oferta,
-        p.porcentaje_descuento, p.activo
+// Consulta base de productos con categoría y color.
+$sqlProductos = 'SELECT p.id_producto, p.codigo, c.nombre AS categoria,
+        co.nombre AS color, p.nombre, p.descripcion, p.precio, p.stock,
+        p.imagen, p.en_oferta, p.porcentaje_descuento, p.activo
         FROM productos p
         JOIN categorias c ON c.id_categoria = p.id_categoria
         JOIN colores co ON co.id_color = p.id_color';
+
+// Deja la fila como la espera JavaScript: id es el código,
+// precios son números y en_oferta/activo son true o false.
+function prepararProducto($fila) {
+    $producto = array();
+    $producto['id_producto'] = (int) $fila['id_producto'];
+    $producto['categoria'] = $fila['categoria'];
+    $producto['color'] = $fila['color'];
+    $producto['nombre'] = $fila['nombre'];
+    $producto['descripcion'] = $fila['descripcion'];
+    $producto['precio'] = (float) $fila['precio'];
+    $producto['stock'] = (int) $fila['stock'];
+    $producto['imagen'] = $fila['imagen'];
+    $producto['en_oferta'] = false;
+    if ($fila['en_oferta'] == 1) {
+        $producto['en_oferta'] = true;
+    }
+    $producto['porcentaje_descuento'] = (int) $fila['porcentaje_descuento'];
+    $producto['activo'] = false;
+    if ($fila['activo'] == 1) {
+        $producto['activo'] = true;
+    }
+    $producto['id'] = $fila['codigo'];
+    $producto['precio_final'] = precioFinal($fila);
+    return $producto;
 }
 
-$metodo = $_SERVER['REQUEST_METHOD'];
-$accion = $_GET['accion'] ?? '';
-
-// ---------- Estadísticas (Administrador) ----------
-if ($metodo === 'GET' && $accion === 'stats') {
+// 1. GET ?accion=stats: números para el panel del administrador.
+if ($metodo == 'GET' && $accion == 'stats') {
     $usuario = exigirRol('Administrador');
-    $stats = [];
-    $stats['productos'] = (int) $pdo->query('SELECT COUNT(*) FROM productos')->fetchColumn();
-    $stats['valor_inventario'] = (float) $pdo->query('SELECT COALESCE(SUM(precio * stock), 0) FROM productos')->fetchColumn();
-    $stats['stock_bajo'] = (int) $pdo->query('SELECT COUNT(*) FROM productos WHERE stock <= 5')->fetchColumn();
-    $stats['categorias'] = (int) $pdo->query('SELECT COUNT(*) FROM categorias')->fetchColumn();
-    $stats['pedidos'] = (int) $pdo->query('SELECT COUNT(*) FROM pedidos')->fetchColumn();
-    ok(['stats' => $stats]);
+
+    $sql = 'SELECT COUNT(*) AS total FROM productos';
+    $resultado = mysqli_query($conexion, $sql);
+    if ($resultado == false) {
+        error(500, 'No se pudieron leer las estadísticas. Inténtalo de nuevo.');
+    }
+    $fila = mysqli_fetch_assoc($resultado);
+    $totalProductos = (int) $fila['total'];
+
+    $sql = 'SELECT COALESCE(SUM(precio * stock), 0) AS total FROM productos';
+    $resultado = mysqli_query($conexion, $sql);
+    if ($resultado == false) {
+        error(500, 'No se pudieron leer las estadísticas. Inténtalo de nuevo.');
+    }
+    $fila = mysqli_fetch_assoc($resultado);
+    $valorInventario = (float) $fila['total'];
+
+    $sql = 'SELECT COUNT(*) AS total FROM productos WHERE stock <= 5';
+    $resultado = mysqli_query($conexion, $sql);
+    if ($resultado == false) {
+        error(500, 'No se pudieron leer las estadísticas. Inténtalo de nuevo.');
+    }
+    $fila = mysqli_fetch_assoc($resultado);
+    $stockBajo = (int) $fila['total'];
+
+    $sql = 'SELECT COUNT(*) AS total FROM categorias';
+    $resultado = mysqli_query($conexion, $sql);
+    if ($resultado == false) {
+        error(500, 'No se pudieron leer las estadísticas. Inténtalo de nuevo.');
+    }
+    $fila = mysqli_fetch_assoc($resultado);
+    $totalCategorias = (int) $fila['total'];
+
+    $sql = 'SELECT COUNT(*) AS total FROM pedidos';
+    $resultado = mysqli_query($conexion, $sql);
+    if ($resultado == false) {
+        error(500, 'No se pudieron leer las estadísticas. Inténtalo de nuevo.');
+    }
+    $fila = mysqli_fetch_assoc($resultado);
+    $totalPedidos = (int) $fila['total'];
+
+    $stats = array();
+    $stats['productos'] = $totalProductos;
+    $stats['valor_inventario'] = $valorInventario;
+    $stats['stock_bajo'] = $stockBajo;
+    $stats['categorias'] = $totalCategorias;
+    $stats['pedidos'] = $totalPedidos;
+    ok(array('stats' => $stats));
 }
 
-// ---------- Detalle ----------
-if ($metodo === 'GET' && isset($_GET['codigo'])) {
-    $stmt = $pdo->prepare(consultaProductos($pdo) . ' WHERE p.codigo = ?');
-    $stmt->execute([$_GET['codigo']]);
-    $producto = $stmt->fetch();
-    if (!$producto) {
+// 2. GET ?codigo=IPN-001: un solo producto.
+if ($metodo == 'GET' && isset($_GET['codigo'])) {
+    $codigo = $_GET['codigo'];
+    $sql = $sqlProductos . ' WHERE p.codigo = ?';
+    $consulta = ejecutarConsulta($conexion, $sql, 's', array($codigo));
+    if ($consulta == false) {
+        error(500, 'No se pudo leer el producto. Inténtalo de nuevo.');
+    }
+    $resultado = mysqli_stmt_get_result($consulta);
+    $fila = mysqli_fetch_assoc($resultado);
+    if ($fila == null) {
         error(404, 'Producto no encontrado.');
     }
-    ok(['producto' => filaProducto($producto)]);
+    ok(array('producto' => prepararProducto($fila)));
 }
 
-// ---------- Lista pública con filtros ----------
-if ($metodo === 'GET') {
-    $filtros = [];
-    $params = [];
-    $sql = consultaProductos($pdo) . ' WHERE p.activo = 1';
-    if (!empty($_GET['q'])) {
-        $sql .= ' AND (p.nombre LIKE ? OR p.descripcion LIKE ?)';
-        $q = '%' . $_GET['q'] . '%';
-        $params[] = $q;
-        $params[] = $q;
+// 3. GET: catálogo público con filtros opcionales.
+if ($metodo == 'GET') {
+    $sql = $sqlProductos . ' WHERE p.activo = 1';
+    $tipos = '';
+    $valores = array();
+
+    if (isset($_GET['q']) && $_GET['q'] != '') {
+        $sql = $sql . ' AND (p.nombre LIKE ? OR p.descripcion LIKE ?)';
+        $busqueda = '%' . $_GET['q'] . '%';
+        $tipos = $tipos . 'ss';
+        $valores[] = $busqueda;
+        $valores[] = $busqueda;
     }
-    if (!empty($_GET['categoria'])) {
-        $sql .= ' AND c.nombre = ?';
-        $params[] = $_GET['categoria'];
+    if (isset($_GET['categoria']) && $_GET['categoria'] != '') {
+        $sql = $sql . ' AND c.nombre = ?';
+        $tipos = $tipos . 's';
+        $valores[] = $_GET['categoria'];
     }
-    if (!empty($_GET['color'])) {
-        $sql .= ' AND co.nombre = ?';
-        $params[] = $_GET['color'];
+    if (isset($_GET['color']) && $_GET['color'] != '') {
+        $sql = $sql . ' AND co.nombre = ?';
+        $tipos = $tipos . 's';
+        $valores[] = $_GET['color'];
     }
-    if (!empty($_GET['ofertas'])) {
-        $sql .= ' AND p.en_oferta = 1';
+    if (isset($_GET['ofertas']) && $_GET['ofertas'] != '') {
+        $sql = $sql . ' AND p.en_oferta = 1';
     }
-    $sql .= ' ORDER BY p.nombre';
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
-    $productos = array_map('filaProducto', $stmt->fetchAll());
-    if (!empty($_GET['precio_max'])) {
-        $max = (float) $_GET['precio_max'];
-        $productos = array_values(array_filter($productos, function ($p) use ($max) {
-            return $p['precio_final'] <= $max;
-        }));
+    $sql = $sql . ' ORDER BY p.nombre';
+
+    $consulta = ejecutarConsulta($conexion, $sql, $tipos, $valores);
+    if ($consulta == false) {
+        error(500, 'No se pudo leer el catálogo. Inténtalo de nuevo.');
     }
-    ok(['productos' => $productos]);
+    $resultado = mysqli_stmt_get_result($consulta);
+
+    $hayPrecioMaximo = false;
+    $precioMaximo = 0;
+    if (isset($_GET['precio_max']) && $_GET['precio_max'] != '') {
+        $hayPrecioMaximo = true;
+        $precioMaximo = (float) $_GET['precio_max'];
+    }
+
+    $productos = array();
+    while ($fila = mysqli_fetch_assoc($resultado)) {
+        $producto = prepararProducto($fila);
+        if ($hayPrecioMaximo == false || $producto['precio_final'] <= $precioMaximo) {
+            $productos[] = $producto;
+        }
+    }
+    ok(array('productos' => $productos));
 }
 
-// ---------- Reabastecer (Trabajador o Administrador) ----------
-if ($metodo === 'POST' && $accion === 'reabastecer') {
-    $usuario = exigirRol(['Trabajador', 'Administrador']);
+// 4. POST ?accion=reabastecer: sumar existencias y registrar movimiento.
+if ($metodo == 'POST' && $accion == 'reabastecer') {
+    $usuario = exigirRol(array('Trabajador', 'Administrador'));
     $datos = cuerpoJson();
-    $codigo = trim($datos['codigo'] ?? '');
-    $cantidad = (int) ($datos['cantidad'] ?? 0);
+    $codigo = textoDato($datos, 'codigo');
+    $cantidad = 0;
+    if (isset($datos['cantidad'])) {
+        $cantidad = (int) $datos['cantidad'];
+    }
     if ($cantidad <= 0) {
         error(400, 'Ingresa una cantidad mayor que cero.');
     }
-    try {
-        $pdo->beginTransaction();
-        $stmt = $pdo->prepare('SELECT id_producto, stock FROM productos WHERE codigo = ? FOR UPDATE');
-        $stmt->execute([$codigo]);
-        $producto = $stmt->fetch();
-        if (!$producto) {
-            $pdo->rollBack();
-            error(404, 'Producto no encontrado.');
-        }
-        $nuevoStock = (int) $producto['stock'] + $cantidad;
-        $pdo->prepare('UPDATE productos SET stock = ? WHERE id_producto = ?')->execute([$nuevoStock, $producto['id_producto']]);
-        $pdo->prepare('INSERT INTO movimientos_inventario (id_producto, id_usuario, tipo, cantidad) VALUES (?, ?, ?, ?)')
-            ->execute([$producto['id_producto'], $usuario['id_usuario'], 'REABASTECIMIENTO', $cantidad]);
-        $pdo->commit();
-        ok(['mensaje' => 'Reabastecimiento registrado.', 'stock' => $nuevoStock]);
-    } catch (PDOException $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
+
+    mysqli_begin_transaction($conexion);
+
+    $sql = 'SELECT id_producto, stock FROM productos WHERE codigo = ? FOR UPDATE';
+    $consulta = ejecutarConsulta($conexion, $sql, 's', array($codigo));
+    if ($consulta == false) {
+        mysqli_rollback($conexion);
         error(500, 'No se pudo reabastecer. Inténtalo de nuevo.');
     }
+    $resultado = mysqli_stmt_get_result($consulta);
+    $producto = mysqli_fetch_assoc($resultado);
+    if ($producto == null) {
+        mysqli_rollback($conexion);
+        error(404, 'Producto no encontrado.');
+    }
+
+    $nuevoStock = (int) $producto['stock'] + $cantidad;
+    $sql = 'UPDATE productos SET stock = ? WHERE id_producto = ?';
+    $valores = array($nuevoStock, $producto['id_producto']);
+    $consulta = ejecutarConsulta($conexion, $sql, 'ii', $valores);
+    if ($consulta == false) {
+        mysqli_rollback($conexion);
+        error(500, 'No se pudo reabastecer. Inténtalo de nuevo.');
+    }
+
+    $sql = 'INSERT INTO movimientos_inventario
+            (id_producto, id_usuario, tipo, cantidad)
+            VALUES (?, ?, ?, ?)';
+    $tipo = 'REABASTECIMIENTO';
+    $valores = array($producto['id_producto'], $usuario['id_usuario'], $tipo, $cantidad);
+    $consulta = ejecutarConsulta($conexion, $sql, 'iisi', $valores);
+    if ($consulta == false) {
+        mysqli_rollback($conexion);
+        error(500, 'No se pudo reabastecer. Inténtalo de nuevo.');
+    }
+
+    mysqli_commit($conexion);
+
+    $respuesta = array();
+    $respuesta['mensaje'] = 'Reabastecimiento registrado.';
+    $respuesta['stock'] = $nuevoStock;
+    ok($respuesta);
 }
 
-// ---------- Crear producto (Trabajador o Administrador) ----------
-if ($metodo === 'POST') {
-    $usuario = exigirRol(['Trabajador', 'Administrador']);
+// 5. POST: crear un producto nuevo.
+if ($metodo == 'POST') {
+    $usuario = exigirRol(array('Trabajador', 'Administrador'));
     $datos = cuerpoJson();
-    $codigo      = strtoupper(trim($datos['codigo'] ?? ''));
-    $nombre      = trim($datos['nombre'] ?? '');
-    $descripcion = trim($datos['descripcion'] ?? '');
-    $categoria   = trim($datos['categoria'] ?? '');
-    $color       = trim($datos['color'] ?? '');
-    $precio      = $datos['precio'] ?? null;
-    $stock       = $datos['stock'] ?? null;
-    $imagen      = trim($datos['imagen'] ?? '');
-    $enOferta    = !empty($datos['en_oferta']) ? 1 : 0;
-    $descuento   = (int) ($datos['porcentaje_descuento'] ?? 0);
+
+    $codigo = strtoupper(textoDato($datos, 'codigo'));
+    $nombre = textoDato($datos, 'nombre');
+    $descripcion = textoDato($datos, 'descripcion');
+    $categoria = textoDato($datos, 'categoria');
+    $color = textoDato($datos, 'color');
+    $imagen = textoDato($datos, 'imagen');
+
+    $precio = null;
+    if (isset($datos['precio'])) {
+        $precio = $datos['precio'];
+    }
+    $stock = null;
+    if (isset($datos['stock'])) {
+        $stock = $datos['stock'];
+    }
+    $enOferta = 0;
+    if (isset($datos['en_oferta']) && $datos['en_oferta']) {
+        $enOferta = 1;
+    }
+    $descuento = 0;
+    if (isset($datos['porcentaje_descuento'])) {
+        $descuento = (int) $datos['porcentaje_descuento'];
+    }
 
     if (!preg_match('/^IPN-\d+$/', $codigo)) {
         error(400, 'Usa el formato IPN-016 seguido de uno o más números.');
@@ -155,67 +272,127 @@ if ($metodo === 'POST') {
     if (!is_numeric($stock) || (int) $stock < 0 || (float) $stock != (int) $stock) {
         error(400, 'Ingresa una cantidad entera.');
     }
-    if ($imagen === '' || !preg_match('/\.(png|jpe?g|gif|svg)$/i', $imagen)) {
+    if ($imagen == '' || !preg_match('/\.(png|jpe?g|gif|svg)$/i', $imagen)) {
         error(400, 'Selecciona una imagen válida (PNG, JPG, GIF o SVG).');
     }
-    if ($enOferta && ($descuento <= 0 || $descuento > 100)) {
+    if ($enOferta == 1 && ($descuento <= 0 || $descuento > 100)) {
         error(400, 'Si el producto está en oferta, el descuento debe ser entre 1 y 100.');
     }
-    if (!$enOferta) {
+    if ($enOferta == 0) {
         $descuento = 0;
     }
 
-    try {
-        $stmt = $pdo->prepare('SELECT id_categoria FROM categorias WHERE nombre = ?');
-        $stmt->execute([$categoria]);
-        $cat = $stmt->fetch();
-        if (!$cat) {
-            error(400, 'Esa categoría no existe.');
-        }
-        $stmt = $pdo->prepare('SELECT id_color FROM colores WHERE nombre = ?');
-        $stmt->execute([$color]);
-        $col = $stmt->fetch();
-        if (!$col) {
-            error(400, 'Ese color no existe.');
-        }
-        $stmt = $pdo->prepare('SELECT id_producto FROM productos WHERE codigo = ?');
-        $stmt->execute([$codigo]);
-        if ($stmt->fetch()) {
-            error(409, 'Ya existe un producto con ese código.');
-        }
-        $stmt = $pdo->prepare('INSERT INTO productos (codigo, id_categoria, id_color, nombre, descripcion, precio, stock, imagen, en_oferta, porcentaje_descuento) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-        $stmt->execute([$codigo, $cat['id_categoria'], $col['id_color'], $nombre, $descripcion, (float) $precio, (int) $stock, $imagen, $enOferta, $descuento]);
-        ok(['mensaje' => 'Producto registrado correctamente.']);
-    } catch (PDOException $e) {
+    // La categoría debe existir; se guarda su id, no su nombre.
+    $sql = 'SELECT id_categoria FROM categorias WHERE nombre = ?';
+    $consulta = ejecutarConsulta($conexion, $sql, 's', array($categoria));
+    if ($consulta == false) {
         error(500, 'No se pudo registrar el producto. Inténtalo de nuevo.');
     }
+    $resultado = mysqli_stmt_get_result($consulta);
+    $filaCategoria = mysqli_fetch_assoc($resultado);
+    if ($filaCategoria == null) {
+        error(400, 'Esa categoría no existe.');
+    }
+
+    // El color también debe existir.
+    $sql = 'SELECT id_color FROM colores WHERE nombre = ?';
+    $consulta = ejecutarConsulta($conexion, $sql, 's', array($color));
+    if ($consulta == false) {
+        error(500, 'No se pudo registrar el producto. Inténtalo de nuevo.');
+    }
+    $resultado = mysqli_stmt_get_result($consulta);
+    $filaColor = mysqli_fetch_assoc($resultado);
+    if ($filaColor == null) {
+        error(400, 'Ese color no existe.');
+    }
+
+    // El código no puede repetirse.
+    $sql = 'SELECT id_producto FROM productos WHERE codigo = ?';
+    $consulta = ejecutarConsulta($conexion, $sql, 's', array($codigo));
+    if ($consulta == false) {
+        error(500, 'No se pudo registrar el producto. Inténtalo de nuevo.');
+    }
+    $resultado = mysqli_stmt_get_result($consulta);
+    if (mysqli_fetch_assoc($resultado) != null) {
+        error(409, 'Ya existe un producto con ese código.');
+    }
+
+    $sql = 'INSERT INTO productos
+            (codigo, id_categoria, id_color, nombre, descripcion, precio,
+             stock, imagen, en_oferta, porcentaje_descuento)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+    $valores = array(
+        $codigo,
+        $filaCategoria['id_categoria'],
+        $filaColor['id_color'],
+        $nombre,
+        $descripcion,
+        (float) $precio,
+        (int) $stock,
+        $imagen,
+        $enOferta,
+        $descuento
+    );
+    $consulta = ejecutarConsulta($conexion, $sql, 'siissdisii', $valores);
+    if ($consulta == false) {
+        error(500, 'No se pudo registrar el producto. Inténtalo de nuevo.');
+    }
+
+    ok(array('mensaje' => 'Producto registrado correctamente.'));
 }
 
-// ---------- Actualizar producto (Administrador) ----------
-// Acepta la actualización completa del CRUD. Si solo llega el precio, se
-// conserva el comportamiento anterior para no romper clientes existentes.
-if ($metodo === 'PATCH') {
+// 6. PATCH: editar un producto. Solo Administrador.
+//    Si un dato no viene, se conserva el que ya tenía.
+if ($metodo == 'PATCH') {
     $usuario = exigirRol('Administrador');
     $datos = cuerpoJson();
-    $codigo = strtoupper(trim($datos['codigo'] ?? ''));
+    $codigo = strtoupper(textoDato($datos, 'codigo'));
     if (!preg_match('/^IPN-\d+$/', $codigo)) {
         error(400, 'Falta el código del producto.');
     }
 
-    $stmt = $pdo->prepare('SELECT * FROM productos WHERE codigo = ?');
-    $stmt->execute([$codigo]);
-    $actual = $stmt->fetch();
-    if (!$actual) {
+    $sql = 'SELECT * FROM productos WHERE codigo = ?';
+    $consulta = ejecutarConsulta($conexion, $sql, 's', array($codigo));
+    if ($consulta == false) {
+        error(500, 'No se pudo actualizar el producto. Inténtalo de nuevo.');
+    }
+    $resultado = mysqli_stmt_get_result($consulta);
+    $actual = mysqli_fetch_assoc($resultado);
+    if ($actual == null) {
         error(404, 'Producto no encontrado.');
     }
 
-    $nombre = array_key_exists('nombre', $datos) ? trim($datos['nombre']) : $actual['nombre'];
-    $descripcion = array_key_exists('descripcion', $datos) ? trim($datos['descripcion']) : $actual['descripcion'];
-    $precio = array_key_exists('precio', $datos) ? $datos['precio'] : $actual['precio'];
-    $stock = array_key_exists('stock', $datos) ? $datos['stock'] : $actual['stock'];
-    $imagen = array_key_exists('imagen', $datos) && trim($datos['imagen']) !== '' ? trim($datos['imagen']) : $actual['imagen'];
-    $enOferta = array_key_exists('en_oferta', $datos) ? (!empty($datos['en_oferta']) ? 1 : 0) : (int) $actual['en_oferta'];
-    $descuento = array_key_exists('porcentaje_descuento', $datos) ? (int) $datos['porcentaje_descuento'] : (int) $actual['porcentaje_descuento'];
+    $nombre = $actual['nombre'];
+    if (array_key_exists('nombre', $datos)) {
+        $nombre = textoDato($datos, 'nombre');
+    }
+    $descripcion = $actual['descripcion'];
+    if (array_key_exists('descripcion', $datos)) {
+        $descripcion = textoDato($datos, 'descripcion');
+    }
+    $precio = $actual['precio'];
+    if (array_key_exists('precio', $datos)) {
+        $precio = $datos['precio'];
+    }
+    $stock = $actual['stock'];
+    if (array_key_exists('stock', $datos)) {
+        $stock = $datos['stock'];
+    }
+    $imagen = $actual['imagen'];
+    if (array_key_exists('imagen', $datos) && textoDato($datos, 'imagen') != '') {
+        $imagen = textoDato($datos, 'imagen');
+    }
+    $enOferta = (int) $actual['en_oferta'];
+    if (array_key_exists('en_oferta', $datos)) {
+        $enOferta = 0;
+        if ($datos['en_oferta']) {
+            $enOferta = 1;
+        }
+    }
+    $descuento = (int) $actual['porcentaje_descuento'];
+    if (array_key_exists('porcentaje_descuento', $datos)) {
+        $descuento = (int) $datos['porcentaje_descuento'];
+    }
 
     if (!preg_match('/^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s=².\-]{3,}$/u', $nombre)) {
         error(400, 'Ingresa un nombre válido.');
@@ -232,71 +409,103 @@ if ($metodo === 'PATCH') {
     if (!preg_match('/\.(png|jpe?g|gif|svg)$/i', $imagen)) {
         error(400, 'Selecciona una imagen válida (PNG, JPG, GIF o SVG).');
     }
-    if ($enOferta && ($descuento <= 0 || $descuento > 100)) {
+    if ($enOferta == 1 && ($descuento <= 0 || $descuento > 100)) {
         error(400, 'Si el producto está en oferta, el descuento debe ser entre 1 y 100.');
     }
-    if (!$enOferta) {
+    if ($enOferta == 0) {
         $descuento = 0;
     }
 
-    try {
-        $idCategoria = (int) $actual['id_categoria'];
-        if (array_key_exists('categoria', $datos)) {
-            $stmt = $pdo->prepare('SELECT id_categoria FROM categorias WHERE nombre = ?');
-            $stmt->execute([trim($datos['categoria'])]);
-            $cat = $stmt->fetch();
-            if (!$cat) {
-                error(400, 'Esa categoría no existe.');
-            }
-            $idCategoria = (int) $cat['id_categoria'];
+    $idCategoria = (int) $actual['id_categoria'];
+    if (array_key_exists('categoria', $datos)) {
+        $categoria = textoDato($datos, 'categoria');
+        $sql = 'SELECT id_categoria FROM categorias WHERE nombre = ?';
+        $consulta = ejecutarConsulta($conexion, $sql, 's', array($categoria));
+        if ($consulta == false) {
+            error(500, 'No se pudo actualizar el producto. Inténtalo de nuevo.');
         }
-        $idColor = (int) $actual['id_color'];
-        if (array_key_exists('color', $datos)) {
-            $stmt = $pdo->prepare('SELECT id_color FROM colores WHERE nombre = ?');
-            $stmt->execute([trim($datos['color'])]);
-            $col = $stmt->fetch();
-            if (!$col) {
-                error(400, 'Ese color no existe.');
-            }
-            $idColor = (int) $col['id_color'];
+        $resultado = mysqli_stmt_get_result($consulta);
+        $filaCategoria = mysqli_fetch_assoc($resultado);
+        if ($filaCategoria == null) {
+            error(400, 'Esa categoría no existe.');
         }
+        $idCategoria = (int) $filaCategoria['id_categoria'];
+    }
 
-        $pdo->beginTransaction();
-        $stmt = $pdo->prepare('UPDATE productos SET id_categoria = ?, id_color = ?, nombre = ?, descripcion = ?, precio = ?, stock = ?, imagen = ?, en_oferta = ?, porcentaje_descuento = ? WHERE id_producto = ?');
-        $stmt->execute([$idCategoria, $idColor, $nombre, $descripcion, (float) $precio, (int) $stock, $imagen, $enOferta, $descuento, $actual['id_producto']]);
-        $diferenciaStock = (int) $stock - (int) $actual['stock'];
-        if ($diferenciaStock !== 0) {
-            $pdo->prepare('INSERT INTO movimientos_inventario (id_producto, id_usuario, tipo, cantidad) VALUES (?, ?, ?, ?)')
-                ->execute([$actual['id_producto'], $usuario['id_usuario'], 'AJUSTE', $diferenciaStock]);
+    $idColor = (int) $actual['id_color'];
+    if (array_key_exists('color', $datos)) {
+        $color = textoDato($datos, 'color');
+        $sql = 'SELECT id_color FROM colores WHERE nombre = ?';
+        $consulta = ejecutarConsulta($conexion, $sql, 's', array($color));
+        if ($consulta == false) {
+            error(500, 'No se pudo actualizar el producto. Inténtalo de nuevo.');
         }
-        $pdo->commit();
-        ok(['mensaje' => 'Producto actualizado correctamente.']);
-    } catch (PDOException $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
+        $resultado = mysqli_stmt_get_result($consulta);
+        $filaColor = mysqli_fetch_assoc($resultado);
+        if ($filaColor == null) {
+            error(400, 'Ese color no existe.');
         }
+        $idColor = (int) $filaColor['id_color'];
+    }
+
+    mysqli_begin_transaction($conexion);
+
+    $sql = 'UPDATE productos
+            SET id_categoria = ?, id_color = ?, nombre = ?, descripcion = ?,
+                precio = ?, stock = ?, imagen = ?, en_oferta = ?,
+                porcentaje_descuento = ?
+            WHERE id_producto = ?';
+    $valores = array(
+        $idCategoria, $idColor, $nombre, $descripcion, (float) $precio,
+        (int) $stock, $imagen, $enOferta, $descuento, $actual['id_producto']
+    );
+    $consulta = ejecutarConsulta($conexion, $sql, 'iissdisiii', $valores);
+    if ($consulta == false) {
+        mysqli_rollback($conexion);
         error(500, 'No se pudo actualizar el producto. Inténtalo de nuevo.');
     }
+
+    // Si cambió el stock, se registra el ajuste en movimientos.
+    $diferenciaStock = (int) $stock - (int) $actual['stock'];
+    if ($diferenciaStock != 0) {
+        $sql = 'INSERT INTO movimientos_inventario
+                (id_producto, id_usuario, tipo, cantidad)
+                VALUES (?, ?, ?, ?)';
+        $tipo = 'AJUSTE';
+        $valores = array($actual['id_producto'], $usuario['id_usuario'], $tipo, $diferenciaStock);
+        $consulta = ejecutarConsulta($conexion, $sql, 'iisi', $valores);
+        if ($consulta == false) {
+            mysqli_rollback($conexion);
+            error(500, 'No se pudo actualizar el producto. Inténtalo de nuevo.');
+        }
+    }
+
+    mysqli_commit($conexion);
+    ok(array('mensaje' => 'Producto actualizado correctamente.'));
 }
 
-// ---------- Eliminar producto (Administrador) ----------
-if ($metodo === 'DELETE') {
+// 7. DELETE: eliminar un producto. Solo Administrador.
+if ($metodo == 'DELETE') {
     $usuario = exigirRol('Administrador');
-    $codigo = trim($_GET['codigo'] ?? '');
-    if ($codigo === '') {
+    $codigo = '';
+    if (isset($_GET['codigo'])) {
+        $codigo = trim($_GET['codigo']);
+    }
+    if ($codigo == '') {
         error(400, 'Falta el código del producto.');
     }
-    try {
-        $stmt = $pdo->prepare('DELETE FROM productos WHERE codigo = ?');
-        $stmt->execute([$codigo]);
-        if ($stmt->rowCount() === 0) {
-            error(404, 'Producto no encontrado.');
-        }
-        ok(['mensaje' => 'Producto eliminado.']);
-    } catch (PDOException $e) {
-        // La llave foránea impide borrar productos con historial de pedidos.
+
+    $sql = 'DELETE FROM productos WHERE codigo = ?';
+    $consulta = ejecutarConsulta($conexion, $sql, 's', array($codigo));
+    if ($consulta == false) {
+        // La BD no deja borrar productos que ya tienen pedidos.
         error(409, 'No se puede eliminar: el producto ya tiene pedidos registrados.');
     }
+    if (mysqli_stmt_affected_rows($consulta) == 0) {
+        error(404, 'Producto no encontrado.');
+    }
+
+    ok(array('mensaje' => 'Producto eliminado.'));
 }
 
 error(405, 'Método no permitido.');

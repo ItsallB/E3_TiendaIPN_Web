@@ -5,14 +5,23 @@
 
 require_once __DIR__ . '/conexion.php';
 
-$tablas = ['roles', 'categorias', 'colores', 'metodos_pago', 'usuarios',
-           'productos', 'carrito_items', 'pedidos', 'detalle_pedido',
-           'movimientos_inventario'];
+$tablas = array(
+    'roles', 'categorias', 'colores', 'metodos_pago', 'usuarios',
+    'productos', 'carrito_items', 'pedidos', 'detalle_pedido',
+    'movimientos_inventario'
+);
 
-echo "<h1>Conexión OK a ipn_store</h1><ul>";
-foreach ($tablas as $tabla) {
-    $n = $pdo->query("SELECT COUNT(*) FROM `$tabla`")->fetchColumn();
+echo '<h1>Conexión OK a ipn_store</h1><ul>';
+for ($i = 0; $i < count($tablas); $i++) {
+    $tabla = $tablas[$i];
+    $sql = "SELECT COUNT(*) AS total FROM `$tabla`";
+    $resultado = mysqli_query($conexion, $sql);
+    if ($resultado == false) {
+        die('No se pudo leer la tabla ' . $tabla . '.');
+    }
+    $fila = mysqli_fetch_assoc($resultado);
+    $n = $fila['total'];
     echo "<li>$tabla: $n filas</li>";
 }
-echo "</ul>";
-echo "<p>Si ves 10 tablas con sus filas, la base está lista. Ahora puedes registrarte o entrar con las cuentas demo del README.</p>";
+echo '</ul>';
+echo '<p>Si ves 10 tablas con sus filas, la base está lista. Ahora puedes registrarte o entrar con las cuentas demo del README.</p>';

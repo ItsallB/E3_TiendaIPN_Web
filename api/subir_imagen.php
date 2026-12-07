@@ -1,18 +1,17 @@
 <?php
-// POST api/subir_imagen.php — sube la imagen de un producto nuevo a imgs/.
-// Recibe un campo de formulario "imagen" (multipart/form-data).
-// Solo acepta PNG, JPG, JPEG, GIF y SVG de máximo 2 MB. El nombre del
-// archivo se genera en el servidor para evitar colisiones y rutas raras.
-// Responde con el nombre del archivo guardado, listo para crear el producto.
+// POST api/subir_imagen.php
+// Sube la imagen de un producto a la carpeta imgs/.
+// Solo Trabajador o Administrador. Máximo 2 MB.
+
 require_once __DIR__ . '/helpers.php';
 
-$usuario = exigirRol(['Trabajador', 'Administrador']);
+$usuario = exigirRol(array('Trabajador', 'Administrador'));
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($_SERVER['REQUEST_METHOD'] != 'POST') {
     error(405, 'Método no permitido.');
 }
 
-if (empty($_FILES['imagen']) || $_FILES['imagen']['error'] !== UPLOAD_ERR_OK) {
+if (!isset($_FILES['imagen']) || $_FILES['imagen']['error'] != UPLOAD_ERR_OK) {
     error(400, 'Selecciona una imagen válida.');
 }
 
@@ -22,20 +21,26 @@ if ($archivo['size'] > 2 * 1024 * 1024) {
 }
 
 $extension = strtolower(pathinfo($archivo['name'], PATHINFO_EXTENSION));
-$permitidas = ['png', 'jpg', 'jpeg', 'gif', 'svg'];
-if (!in_array($extension, $permitidas, true)) {
+$permitidas = array('png', 'jpg', 'jpeg', 'gif', 'svg');
+if (!in_array($extension, $permitidas)) {
     error(400, 'Solo se permiten imágenes PNG, JPG, GIF o SVG.');
 }
 
-// Verificación extra para imágenes de mapa de bits (el SVG es texto).
-if ($extension !== 'svg' && getimagesize($archivo['tmp_name']) === false) {
+// PNG/JPG/GIF deben ser imagen de verdad. SVG es texto, por eso se salta.
+if ($extension != 'svg' && getimagesize($archivo['tmp_name']) == false) {
     error(400, 'El archivo no es una imagen válida.');
 }
 
+// Nombre nuevo para que no se repita con otra imagen.
+// Ejemplo: prod_20261207080000_a1b2c3d4.png
 $nombre = 'prod_' . date('YmdHis') . '_' . bin2hex(random_bytes(4)) . '.' . $extension;
 $destino = __DIR__ . '/../imgs/' . $nombre;
+
 if (!move_uploaded_file($archivo['tmp_name'], $destino)) {
     error(500, 'No se pudo guardar la imagen. Inténtalo de nuevo.');
 }
 
-ok(['mensaje' => 'Imagen subida.', 'imagen' => $nombre]);
+$respuesta = array();
+$respuesta['mensaje'] = 'Imagen subida.';
+$respuesta['imagen'] = $nombre;
+ok($respuesta);
