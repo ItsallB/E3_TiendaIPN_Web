@@ -1,224 +1,632 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Panel trabajador | IPN Store</title><link href="../styles/bootstrap.min.css" rel="stylesheet"><link href="../styles/estilos.css" rel="stylesheet"></head>
-<body data-root="../"><script>(function () { fetch("../api/auth/sesion.php", { credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (d) { if (!d.usuario || (d.usuario.rol_js !== "worker" && d.usuario.rol_js !== "admin")) location.replace("../"); }).catch(function () { location.replace("../"); }); })();</script><header data-site-nav></header>
-<main class="container py-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><h1 class="mb-0">Panel de trabajador</h1><a class="btn boton-g" href="#nuevo-producto">Registrar nuevo producto</a></div>
-  <div id="low" class="alert alert-warning"></div>
-  <div class="table-responsive"><table class="table table-hover"><thead><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Existencias</th><th>Acción</th></tr></thead><tbody id="inventory"></tbody></table></div>
-  <section class="card card-body shadow-sm mt-4"><h2 class="h4">Reabastecer producto</h2><form id="restock" data-validate novalidate><div class="mb-2"><label class="error-message text-danger d-block"></label><select id="restockId" class="form-select" data-pattern="code" data-error="Selecciona un producto."></select></div><div class="mb-2"><label class="error-message text-danger d-block"></label><input id="restockQty" class="form-control" placeholder="Unidades" data-pattern="quantity" data-error="Ingresa una cantidad entera mayor que cero."></div><button class="btn boton-g">Reabastecer</button> <button type="reset" class="btn btn-outline-secondary">Limpiar</button></form></section>
-  <section id="nuevo-producto" class="card card-body shadow-sm mt-4"><h2 class="h4">Registrar producto</h2><p class="text-secondary">Formulario para registrar un nuevo producto en el inventario.</p>
-    <form id="newProduct" class="card card-body shadow-sm" data-validate novalidate autocomplete="off">
-      <div class="mb-3"><label for="codigo" class="form-label">Código del producto</label><label class="error-message text-danger d-block"></label><input type="text" class="form-control" id="codigo" name="codigo" placeholder="Ejemplo: IPN-016" data-pattern="code" data-error="Usa el formato IPN-016 seguido de uno o más números."></div>
-      <div class="mb-3"><label for="nombre" class="form-label">Nombre del producto</label><label class="error-message text-danger d-block"></label><input type="text" class="form-control" id="nombre" name="nombre" placeholder="Nombre del producto" data-pattern="productName" data-error="Ingresa un nombre válido."></div>
-      <div class="row">
-        <div class="col-md-6 mb-3"><label for="categoria" class="form-label">Categoría</label><label class="error-message text-danger d-block"></label><select class="form-select" id="categoria" name="categoria" data-pattern="category"><option value="" selected disabled>Selecciona una categoría</option><option>Ropa</option><option>Accesorios</option><option>Souvenirs</option><option>Papelería</option><option>Tecnología</option></select></div>
-        <div class="col-md-6 mb-3"><label for="color" class="form-label">Color</label><label class="error-message text-danger d-block"></label><select class="form-select" id="color" name="color" data-pattern="category"><option value="" selected disabled>Selecciona un color</option></select></div>
-      </div>
-      <div class="row"><div class="col-md-6 mb-3"><label for="precio" class="form-label">Precio</label><label class="error-message text-danger d-block"></label><div class="input-group"><span class="input-group-text">$</span><input type="number" class="form-control" id="precio" name="precio" min="0.01" step="0.01" data-pattern="price" data-error="Ingresa un precio positivo con hasta dos decimales."></div></div><div class="col-md-6 mb-3"><label for="existencias" class="form-label">Existencias</label><label class="error-message text-danger d-block"></label><input type="number" class="form-control" id="existencias" name="existencias" min="0" step="1" data-pattern="quantity" data-error="Ingresa una cantidad entera."></div></div>
-      <div class="mb-3"><label for="descripcion" class="form-label">Descripción</label><label class="error-message text-danger d-block"></label><textarea class="form-control" id="descripcion" name="descripcion" data-pattern="description" data-error="Escribe una descripción de al menos 10 caracteres."></textarea></div>
-      <div class="mb-3 form-check"><input type="checkbox" class="form-check-input" id="enOferta" name="en_oferta"><label class="form-check-label" for="enOferta">En oferta</label></div>
-      <div class="mb-3 d-none" id="descuentoBox"><label for="descuento" class="form-label">Porcentaje de descuento</label><label class="error-message text-danger d-block"></label><input type="number" class="form-control" id="descuento" name="descuento" min="1" max="100" step="1" value="10" data-pattern="quantity" data-error="Ingresa un porcentaje entero entre 1 y 100."></div>
-      <div class="mb-4"><label for="imagen" class="form-label">Imagen del producto</label><label class="error-message text-danger d-block"></label><input type="file" class="form-control" id="imagen" name="imagen" accept="image/*" data-pattern="image" data-error="Selecciona una imagen válida."><small class="text-muted">PNG, JPG, GIF o SVG, máximo 2 MB. La imagen se sube al servidor.</small></div>
-      <div class="d-flex gap-2"><button type="submit" class="btn btn-primary">Registrar</button><button type="reset" class="btn btn-outline-secondary">Limpiar</button></div>
-    </form>
-  </section>
-  <section id="confirmProduct" class="card card-body shadow-sm mt-4 d-none"><h2 class="h4">Confirma tu producto</h2>
-    <p id="confirmGreeting"></p>
-    <dl class="row mb-3" id="confirmData"></dl>
-    <div class="d-flex gap-2"><button id="confirmAccept" class="btn boton-g">Aceptar</button><button id="confirmEdit" class="btn btn-outline-secondary">Modificar</button></div>
-    <p class="text-muted small mt-3 mb-0">Al aceptar, el producto se guarda en la base de datos y aparece en el inventario y en el catálogo.</p>
-  </section>
-  <section class="card card-body shadow-sm mt-4"><h2 class="h4">Pedidos</h2><p class="text-secondary">Cambia el estado de cada pedido; el cliente lo verá actualizado en su perfil.</p><div id="orders"><p class="text-muted">Cargando pedidos…</p></div></section>
-  <section class="card card-body shadow-sm mt-4"><h2 class="h4">Movimientos recientes</h2><div id="movements"><p class="text-muted">Cargando…</p></div></section>
-</main>
-<footer data-site-footer class="footer-institucional py-4"></footer>
-<script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js?v=20261206-4"></script><script>
-const esc = IPNStore.escapeHtml;
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Panel trabajador | IPN Store</title>
+		<link href="../styles/bootstrap.min.css" rel="stylesheet" />
+		<link href="../styles/estilos.css" rel="stylesheet" />
+	</head>
+	<body data-root="../">
+		<script>
+			// Este panel es para trabajador y administrador.
+			// PHP vuelve a comprobar el rol en cada operación protegida.
+			async function revisarSesion() {
+				try {
+					const respuesta = await fetch("../api/auth/sesion.php", {
+						credentials: "same-origin",
+					});
+					const datos = await respuesta.json();
+					const rol = datos.usuario ? datos.usuario.rol_js : "";
+					if (rol !== "worker" && rol !== "admin") {
+						location.replace("../");
+					}
+				} catch (e) {
+					location.replace("../");
+				}
+			}
+			revisarSesion();
+		</script>
+		<header data-site-nav></header>
+		<main class="container py-4">
+			<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+				<h1 class="mb-0">Panel de trabajador</h1>
+				<a class="btn boton-g" href="#nuevo-producto">Registrar nuevo producto</a>
+			</div>
+			<div id="low" class="alert alert-warning"></div>
+			<div class="table-responsive">
+				<table class="table table-hover">
+					<thead>
+						<tr>
+							<th>Código</th>
+							<th>Producto</th>
+							<th>Categoría</th>
+							<th>Precio</th>
+							<th>Existencias</th>
+							<th>Acción</th>
+						</tr>
+					</thead>
+					<tbody id="inventory"></tbody>
+				</table>
+			</div>
+			<section class="card card-body shadow-sm mt-4">
+				<h2 class="h4">Reabastecer producto</h2>
+				<form id="restock" data-validate novalidate>
+					<div class="mb-2">
+						<label class="error-message text-danger d-block"></label
+						><select
+							id="restockId"
+							class="form-select"
+							data-pattern="code"
+							data-error="Selecciona un producto."
+						></select>
+					</div>
+					<div class="mb-2">
+						<label class="error-message text-danger d-block"></label
+						><input
+							id="restockQty"
+							class="form-control"
+							placeholder="Unidades"
+							data-pattern="quantity"
+							data-error="Ingresa una cantidad entera mayor que cero."
+						/>
+					</div>
+					<button class="btn boton-g">Reabastecer</button>
+					<button type="reset" class="btn btn-outline-secondary">Limpiar</button>
+				</form>
+			</section>
+			<section id="nuevo-producto" class="card card-body shadow-sm mt-4">
+				<h2 class="h4">Registrar producto</h2>
+				<p class="text-secondary">
+					Formulario para registrar un nuevo producto en el inventario.
+				</p>
+				<form
+					id="newProduct"
+					class="card card-body shadow-sm"
+					data-validate
+					novalidate
+					autocomplete="off"
+				>
+					<div class="mb-3">
+						<label for="codigo" class="form-label">Código del producto</label
+						><label class="error-message text-danger d-block"></label
+						><input
+							type="text"
+							class="form-control"
+							id="codigo"
+							name="codigo"
+							placeholder="Ejemplo: IPN-016"
+							data-pattern="code"
+							data-error="Usa el formato IPN-016 seguido de uno o más números."
+						/>
+					</div>
+					<div class="mb-3">
+						<label for="nombre" class="form-label">Nombre del producto</label
+						><label class="error-message text-danger d-block"></label
+						><input
+							type="text"
+							class="form-control"
+							id="nombre"
+							name="nombre"
+							placeholder="Nombre del producto"
+							data-pattern="productName"
+							data-error="Ingresa un nombre válido."
+						/>
+					</div>
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label for="categoria" class="form-label">Categoría</label
+							><label class="error-message text-danger d-block"></label
+							><select
+								class="form-select"
+								id="categoria"
+								name="categoria"
+								data-pattern="category"
+							>
+								<option value="" selected disabled>Selecciona una categoría</option>
+								<option>Ropa</option>
+								<option>Accesorios</option>
+								<option>Souvenirs</option>
+								<option>Papelería</option>
+								<option>Tecnología</option>
+							</select>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label for="color" class="form-label">Color</label
+							><label class="error-message text-danger d-block"></label
+							><select
+								class="form-select"
+								id="color"
+								name="color"
+								data-pattern="category"
+							>
+								<option value="" selected disabled>Selecciona un color</option>
+							</select>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-6 mb-3">
+							<label for="precio" class="form-label">Precio</label
+							><label class="error-message text-danger d-block"></label>
+							<div class="input-group">
+								<span class="input-group-text">$</span
+								><input
+									type="number"
+									class="form-control"
+									id="precio"
+									name="precio"
+									min="0.01"
+									step="0.01"
+									data-pattern="price"
+									data-error="Ingresa un precio positivo con hasta dos decimales."
+								/>
+							</div>
+						</div>
+						<div class="col-md-6 mb-3">
+							<label for="existencias" class="form-label">Existencias</label
+							><label class="error-message text-danger d-block"></label
+							><input
+								type="number"
+								class="form-control"
+								id="existencias"
+								name="existencias"
+								min="0"
+								step="1"
+								data-pattern="quantity"
+								data-error="Ingresa una cantidad entera."
+							/>
+						</div>
+					</div>
+					<div class="mb-3">
+						<label for="descripcion" class="form-label">Descripción</label
+						><label class="error-message text-danger d-block"></label
+						><textarea
+							class="form-control"
+							id="descripcion"
+							name="descripcion"
+							data-pattern="description"
+							data-error="Escribe una descripción de al menos 10 caracteres."
+						></textarea>
+					</div>
+					<div class="mb-3 form-check">
+						<input
+							type="checkbox"
+							class="form-check-input"
+							id="enOferta"
+							name="en_oferta"
+						/><label class="form-check-label" for="enOferta">En oferta</label>
+					</div>
+					<div class="mb-3 d-none" id="descuentoBox">
+						<label for="descuento" class="form-label">Porcentaje de descuento</label
+						><label class="error-message text-danger d-block"></label
+						><input
+							type="number"
+							class="form-control"
+							id="descuento"
+							name="descuento"
+							min="1"
+							max="100"
+							step="1"
+							value="10"
+							data-pattern="quantity"
+							data-error="Ingresa un porcentaje entero entre 1 y 100."
+						/>
+					</div>
+					<div class="mb-4">
+						<label for="imagen" class="form-label">Imagen del producto</label
+						><label class="error-message text-danger d-block"></label
+						><input
+							type="file"
+							class="form-control"
+							id="imagen"
+							name="imagen"
+							accept="image/*"
+							data-pattern="image"
+							data-error="Selecciona una imagen válida."
+						/><small class="text-muted"
+							>PNG, JPG, GIF o SVG, máximo 2 MB. La imagen se sube al servidor.</small
+						>
+					</div>
+					<div class="d-flex gap-2">
+						<button type="submit" class="btn btn-primary">Registrar</button
+						><button type="reset" class="btn btn-outline-secondary">Limpiar</button>
+					</div>
+				</form>
+			</section>
+			<section id="confirmProduct" class="card card-body shadow-sm mt-4 d-none">
+				<h2 class="h4">Confirma tu producto</h2>
+				<p id="confirmGreeting"></p>
+				<dl class="row mb-3" id="confirmData"></dl>
+				<div class="d-flex gap-2">
+					<button id="confirmAccept" class="btn boton-g">Aceptar</button
+					><button id="confirmEdit" class="btn btn-outline-secondary">Modificar</button>
+				</div>
+				<p class="text-muted small mt-3 mb-0">
+					Al aceptar, el producto se guarda en la base de datos y aparece en el inventario
+					y en el catálogo.
+				</p>
+			</section>
+			<section class="card card-body shadow-sm mt-4">
+				<h2 class="h4">Pedidos</h2>
+				<p class="text-secondary">
+					Cambia el estado de cada pedido; el cliente lo verá actualizado en su perfil.
+				</p>
+				<div id="orders"><p class="text-muted">Cargando pedidos…</p></div>
+			</section>
+			<section class="card card-body shadow-sm mt-4">
+				<h2 class="h4">Movimientos recientes</h2>
+				<div id="movements"><p class="text-muted">Cargando…</p></div>
+			</section>
+		</main>
+		<footer data-site-footer class="footer-institucional py-4"></footer>
+		<script src="../scripts/bootstrap.bundle.min.js"></script>
+		<script src="../scripts/app.js?v=20261207-1"></script>
+		<script>
+			const esc = IPNStore.escapeHtml;
 
-async function draw() {
-  let ps = [];
-  try {
-    ps = await IPNStore.getProducts({});
-  } catch (e) {
-    document.getElementById("inventory").innerHTML = '<tr><td colspan="6" class="text-danger">' + esc(e.message) + '</td></tr>';
-    return;
-  }
-  // El panel de trabajador muestra solo los productos con existencias bajas.
-  const lowStock = ps.filter(function (p) { return p.stock <= 5; });
-  document.getElementById("inventory").innerHTML = lowStock.map(function (p) {
-    return "<tr><td>" + esc(p.id) + "</td><td>" + esc(p.nombre) + "</td><td>" + esc(p.categoria) + "</td><td>" + IPNStore.money(p.precio) + "</td><td>" + p.stock + "</td><td>Reabastecer</td></tr>";
-  }).join("") || '<tr><td colspan="6" class="text-muted">No hay existencias bajas.</td></tr>';
-  document.getElementById("low").textContent = ps.filter(function (p) { return p.stock <= 5; }).map(function (p) { return p.nombre + " (" + p.stock + ")"; }).join(", ") || "No hay existencias bajas.";
-  document.getElementById("restockId").innerHTML = ps.map(function (p) { return "<option value='" + esc(p.id) + "'>" + esc(p.nombre) + "</option>"; }).join("");
-}
+			// Muestra solo productos con existencias bajas (5 o menos).
+			// También llena el select usado para reabastecer.
+			async function draw() {
+				let productos = [];
+				try {
+					productos = await IPNStore.getProducts({});
+				} catch (e) {
+					document.getElementById("inventory").innerHTML =
+						'<tr><td colspan="6" class="text-danger">' + esc(e.message) + "</td></tr>";
+					return;
+				}
 
-async function drawMovements() {
-  const container = document.getElementById("movements");
-  try {
-    const data = await IPNStore.api("api/movimientos.php");
-    if (!data.movimientos.length) { container.innerHTML = '<p class="text-muted">No hay movimientos registrados.</p>'; return; }
-    container.innerHTML = '<div class="table-responsive"><table class="table table-hover"><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th>Cantidad</th><th>Usuario</th></tr></thead><tbody>' +
-      data.movimientos.slice(0, 10).map(function (m) {
-        return '<tr><td>' + esc(m.fecha_movimiento) + '</td><td>' + esc(m.producto) + '</td><td>' + esc(m.tipo) + '</td><td>' + (m.cantidad > 0 ? "+" : "") + m.cantidad + '</td><td>' + esc(m.usuario) + '</td></tr>';
-      }).join("") + '</tbody></table></div>';
-  } catch (e) {
-    container.innerHTML = '<p class="text-danger">' + esc(e.message) + '</p>';
-  }
-}
+				let filas = "";
+				let aviso = "";
+				let opciones = "";
 
-const ESTADOS_PEDIDO = [
-  { valor: "PENDIENTE", texto: "Pendiente de pago" },
-  { valor: "PAGADO", texto: "En paquetería" },
-  { valor: "ENVIADO", texto: "Enviado" },
-  { valor: "ENTREGADO", texto: "Entregado" },
-  { valor: "CANCELADO", texto: "Cancelado" }
-];
+				for (let i = 0; i < productos.length; i++) {
+					const producto = productos[i];
 
-async function drawOrders() {
-  const container = document.getElementById("orders");
-  try {
-    const data = await IPNStore.api("api/pedidos.php?accion=todos");
-    if (!data.pedidos.length) { container.innerHTML = '<p class="text-muted">No hay pedidos registrados.</p>'; return; }
-    container.innerHTML = data.pedidos.map(function (p) {
-      const detalle = p.detalle.map(function (d) { return esc(d.nombre) + " × " + d.cantidad; }).join(", ");
-      const opciones = ESTADOS_PEDIDO.map(function (estado) {
-        return '<option value="' + estado.valor + '"' + (estado.valor === p.estado ? " selected" : "") + '>' + estado.texto + '</option>';
-      }).join("");
-      return '<article class="border rounded p-3 mb-3"><div class="d-flex flex-wrap justify-content-between gap-2"><div><strong>Pedido #' + p.id_pedido + '</strong><div class="small text-muted">' + esc(p.fecha_pedido) + ' · ' + esc(p.metodo_pago) + '</div></div><strong>' + IPNStore.money(p.total) + '</strong></div>' +
-        '<div class="small mt-2"><strong>Cliente:</strong> ' + esc(p.cliente) + ' (' + esc(p.cliente_correo) + ')<br><strong>Entrega:</strong> ' + esc(p.direccion) + ', ' + esc(p.ciudad) + ', C.P. ' + esc(p.codigo_postal) + '<br><strong>Productos:</strong> ' + detalle + '</div>' +
-        '<div class="row g-2 align-items-end mt-2"><div class="col-md-8"><label class="form-label" for="estado-' + p.id_pedido + '">Estado del pedido</label><select id="estado-' + p.id_pedido + '" class="form-select order-state" data-id="' + p.id_pedido + '">' + opciones + '</select></div><div class="col-md-4"><button class="btn boton-g w-100 save-order-state" data-id="' + p.id_pedido + '">Guardar estado</button></div></div></article>';
-    }).join("");
-  } catch (e) {
-    container.innerHTML = '<p class="text-danger">' + esc(e.message) + '</p>';
-  }
-}
+					opciones +=
+						"<option value='" +
+						esc(producto.id) +
+						"'>" +
+						esc(producto.nombre) +
+						"</option>";
 
-document.getElementById("orders").addEventListener("click", async function (event) {
-  const button = event.target.closest(".save-order-state");
-  if (!button) return;
-  const select = document.getElementById("estado-" + button.dataset.id);
-  button.disabled = true;
-  try {
-    await IPNStore.api("api/pedidos.php", {
-      method: "PATCH",
-      body: { id_pedido: Number(button.dataset.id), estado: select.value }
-    });
-    alert("Estado del pedido actualizado.");
-    drawOrders();
-    draw();
-    drawMovements();
-  } catch (e) {
-    alert(e.message);
-    button.disabled = false;
-  }
-});
+					if (producto.stock <= 5) {
+						filas += "<tr>";
+						filas += "<td>" + esc(producto.id) + "</td>";
+						filas += "<td>" + esc(producto.nombre) + "</td>";
+						filas += "<td>" + esc(producto.categoria) + "</td>";
+						filas += "<td>" + IPNStore.money(producto.precio) + "</td>";
+						filas += "<td>" + producto.stock + "</td>";
+						filas += "<td>Reabastecer</td>";
+						filas += "</tr>";
 
-async function loadColors() {
-  try {
-    const data = await IPNStore.api("api/catalogos.php?tipo=colores");
-    document.getElementById("color").innerHTML = '<option value="" selected disabled>Selecciona un color</option>' +
-      data.items.map(function (c) { return '<option>' + esc(c.nombre) + '</option>'; }).join("");
-  } catch (e) { /* si falla, el select queda con la opción por defecto */ }
-}
+						if (aviso !== "") {
+							aviso += ", ";
+						}
+						aviso += producto.nombre + " (" + producto.stock + ")";
+					}
+				}
 
-document.getElementById("restock").addEventListener("submit", async function (event) {
-  event.preventDefault();
-  if (!IPNStore.validateForm(event.target)) return;
-  try {
-    const data = await IPNStore.api("api/productos.php?accion=reabastecer", {
-      method: "POST",
-      body: { codigo: document.getElementById("restockId").value, cantidad: Number(document.getElementById("restockQty").value) }
-    });
-    alert("Reabastecimiento registrado. Nuevo stock: " + data.stock + " unidades.");
-    event.target.reset();
-    draw();
-    drawMovements();
-  } catch (e) { alert(e.message); }
-});
+				if (filas === "") {
+					filas =
+						'<tr><td colspan="6" class="text-muted">No hay existencias bajas.</td></tr>';
+				}
+				if (aviso === "") {
+					aviso = "No hay existencias bajas.";
+				}
 
-document.getElementById("enOferta").addEventListener("change", function (event) {
-  document.getElementById("descuentoBox").classList.toggle("d-none", !event.target.checked);
-});
+				document.getElementById("inventory").innerHTML = filas;
+				document.getElementById("low").textContent = aviso;
+				document.getElementById("restockId").innerHTML = opciones;
+			}
+			// Muestra los 10 movimientos de inventario más recientes.
+			async function drawMovements() {
+				const container = document.getElementById("movements");
 
-// Registro de producto en dos pasos, como pide la entrega: al dar clic en
-// Registrar se muestran TODOS los datos ingresados para confirmarlos
-// (Aceptar guarda en la base de datos; Modificar regresa al formulario
-// con los datos precargados). La imagen solo se sube al aceptar.
-let pendingProduct = null;
+				try {
+					const data = await IPNStore.api("api/movimientos.php");
+					if (!data.movimientos.length) {
+						container.innerHTML =
+							'<p class="text-muted">No hay movimientos registrados.</p>';
+						return;
+					}
 
-function filaConfirmacion(etiqueta, valor) {
-  return '<dt class="col-sm-3">' + etiqueta + '</dt><dd class="col-sm-9">' + esc(String(valor)) + '</dd>';
-}
+					let html = "";
+					html += '<div class="table-responsive"><table class="table table-hover">';
+					html += "<thead><tr>";
+					html += "<th>Fecha</th><th>Producto</th><th>Tipo</th>";
+					html += "<th>Cantidad</th><th>Usuario</th>";
+					html += "</tr></thead><tbody>";
 
-document.getElementById("newProduct").addEventListener("submit", async function (event) {
-  event.preventDefault();
-  if (!IPNStore.validateForm(event.target)) return;
-  const file = document.getElementById("imagen").files[0];
-  if (!file) { alert("Selecciona una imagen para el producto."); return; }
-  const session = await IPNStore.getSession();
-  pendingProduct = {
-    file: file,
-    datos: {
-      codigo: document.getElementById("codigo").value,
-      nombre: document.getElementById("nombre").value,
-      descripcion: document.getElementById("descripcion").value,
-      categoria: document.getElementById("categoria").value,
-      color: document.getElementById("color").value,
-      precio: Number(document.getElementById("precio").value),
-      stock: Number(document.getElementById("existencias").value),
-      en_oferta: document.getElementById("enOferta").checked,
-      porcentaje_descuento: Number(document.getElementById("descuento").value) || 0
-    }
-  };
-  const d = pendingProduct.datos;
-  document.getElementById("confirmGreeting").textContent = "Hola " + (session ? session.nombre : "") + ", el producto que estás registrando es:";
-  document.getElementById("confirmData").innerHTML =
-    filaConfirmacion("Código", d.codigo) +
-    filaConfirmacion("Nombre", d.nombre) +
-    filaConfirmacion("Categoría", d.categoria) +
-    filaConfirmacion("Color", d.color) +
-    filaConfirmacion("Precio", IPNStore.money(d.precio)) +
-    filaConfirmacion("Existencias", d.stock) +
-    filaConfirmacion("Descripción", d.descripcion) +
-    filaConfirmacion("En oferta", d.en_oferta ? "Sí" : "No") +
-    (d.en_oferta ? filaConfirmacion("Descuento", d.porcentaje_descuento + "%") : "") +
-    filaConfirmacion("Imagen", file.name);
-  document.getElementById("nuevo-producto").classList.add("d-none");
-  document.getElementById("confirmProduct").classList.remove("d-none");
-  document.getElementById("confirmProduct").scrollIntoView({ behavior: "smooth" });
-});
+					let limite = data.movimientos.length;
+					if (limite > 10) {
+						limite = 10;
+					}
 
-document.getElementById("confirmAccept").addEventListener("click", async function () {
-  if (!pendingProduct) return;
-  try {
-    const formData = new FormData();
-    formData.append("imagen", pendingProduct.file);
-    const upload = await IPNStore.api("api/subir_imagen.php", { method: "POST", body: formData });
-    const datos = Object.assign({}, pendingProduct.datos, { imagen: upload.imagen });
-    await IPNStore.api("api/productos.php", { method: "POST", body: datos });
-    alert("Tus datos fueron guardados correctamente.");
-    pendingProduct = null;
-    const form = document.getElementById("newProduct");
-    form.reset();
-    document.getElementById("descuentoBox").classList.add("d-none");
-    document.getElementById("confirmProduct").classList.add("d-none");
-    document.getElementById("nuevo-producto").classList.remove("d-none");
-    draw();
-  } catch (e) { alert(e.message); }
-});
+					for (let i = 0; i < limite; i++) {
+						const movimiento = data.movimientos[i];
+						let cantidad = movimiento.cantidad;
+						if (cantidad > 0) {
+							cantidad = "+" + cantidad;
+						}
 
-document.getElementById("confirmEdit").addEventListener("click", function () {
-  // Modificar: se regresa al formulario con los datos precargados
-  // (el formulario nunca se limpió), sin guardar nada.
-  pendingProduct = null;
-  document.getElementById("confirmProduct").classList.add("d-none");
-  document.getElementById("nuevo-producto").classList.remove("d-none");
-});
+						html += "<tr>";
+						html += "<td>" + esc(movimiento.fecha_movimiento) + "</td>";
+						html += "<td>" + esc(movimiento.producto) + "</td>";
+						html += "<td>" + esc(movimiento.tipo) + "</td>";
+						html += "<td>" + cantidad + "</td>";
+						html += "<td>" + esc(movimiento.usuario) + "</td>";
+						html += "</tr>";
+					}
 
-document.getElementById("newProduct").addEventListener("reset", function () {
-  document.getElementById("descuentoBox").classList.add("d-none");
-});
+					html += "</tbody></table></div>";
+					container.innerHTML = html;
+				} catch (e) {
+					container.innerHTML = '<p class="text-danger">' + esc(e.message) + "</p>";
+				}
+			}
+			const ESTADOS_PEDIDO = [
+				{ valor: "PENDIENTE", texto: "Pendiente de pago" },
+				{ valor: "PAGADO", texto: "En paquetería" },
+				{ valor: "ENVIADO", texto: "Enviado" },
+				{ valor: "ENTREGADO", texto: "Entregado" },
+				{ valor: "CANCELADO", texto: "Cancelado" },
+			];
 
-document.addEventListener("DOMContentLoaded", function () { draw(); drawOrders(); drawMovements(); loadColors(); });
-</script></body></html>
+			// Muestra todos los pedidos y un select para cambiar su estado.
+			async function drawOrders() {
+				const container = document.getElementById("orders");
+
+				try {
+					const data = await IPNStore.api("api/pedidos.php?accion=todos");
+					if (!data.pedidos.length) {
+						container.innerHTML =
+							'<p class="text-muted">No hay pedidos registrados.</p>';
+						return;
+					}
+
+					let html = "";
+					for (let i = 0; i < data.pedidos.length; i++) {
+						const pedido = data.pedidos[i];
+
+						// Productos del pedido, separados por comas.
+						let detalle = "";
+						for (let j = 0; j < pedido.detalle.length; j++) {
+							if (j > 0) {
+								detalle += ", ";
+							}
+							detalle += esc(pedido.detalle[j].nombre);
+							detalle += " × " + pedido.detalle[j].cantidad;
+						}
+
+						// Opciones del select; se marca el estado actual.
+						let opciones = "";
+						for (let j = 0; j < ESTADOS_PEDIDO.length; j++) {
+							const estado = ESTADOS_PEDIDO[j];
+							opciones += '<option value="' + estado.valor + '"';
+							if (estado.valor === pedido.estado) {
+								opciones += " selected";
+							}
+							opciones += ">" + estado.texto + "</option>";
+						}
+
+						html += '<article class="border rounded p-3 mb-3">';
+						html += '<div class="d-flex flex-wrap justify-content-between gap-2">';
+						html += "<div><strong>Pedido #" + pedido.id_pedido + "</strong>";
+						html += '<div class="small text-muted">';
+						html += esc(pedido.fecha_pedido) + " · " + esc(pedido.metodo_pago);
+						html += "</div></div>";
+						html += "<strong>" + IPNStore.money(pedido.total) + "</strong>";
+						html += "</div>";
+						html += '<div class="small mt-2">';
+						html += "<strong>Cliente:</strong> " + esc(pedido.cliente);
+						html += " (" + esc(pedido.cliente_correo) + ")<br>";
+						html += "<strong>Entrega:</strong> " + esc(pedido.direccion);
+						html += ", " + esc(pedido.ciudad) + ", C.P. " + esc(pedido.codigo_postal);
+						html += "<br><strong>Productos:</strong> " + detalle;
+						html += "</div>";
+						html += '<div class="row g-2 align-items-end mt-2">';
+						html += '<div class="col-md-8">';
+						html += '<label class="form-label" for="estado-' + pedido.id_pedido + '">';
+						html += "Estado del pedido</label>";
+						html += '<select id="estado-' + pedido.id_pedido + '" ';
+						html +=
+							'class="form-select order-state" data-id="' + pedido.id_pedido + '">';
+						html += opciones;
+						html += "</select></div>";
+						html += '<div class="col-md-4">';
+						html += '<button class="btn boton-g w-100 save-order-state" ';
+						html += 'data-id="' + pedido.id_pedido + '">Guardar estado</button>';
+						html += "</div></div></article>";
+					}
+					container.innerHTML = html;
+				} catch (e) {
+					container.innerHTML = '<p class="text-danger">' + esc(e.message) + "</p>";
+				}
+			}
+			document.getElementById("orders").addEventListener("click", async function (event) {
+				const button = event.target.closest(".save-order-state");
+				if (!button) return;
+				const select = document.getElementById("estado-" + button.dataset.id);
+				button.disabled = true;
+				try {
+					await IPNStore.api("api/pedidos.php", {
+						method: "PATCH",
+						body: { id_pedido: Number(button.dataset.id), estado: select.value },
+					});
+					alert("Estado del pedido actualizado.");
+					drawOrders();
+					draw();
+					drawMovements();
+				} catch (e) {
+					alert(e.message);
+					button.disabled = false;
+				}
+			});
+
+			// Llena el select de colores desde la base de datos.
+			async function loadColors() {
+				try {
+					const data = await IPNStore.api("api/catalogos.php?tipo=colores");
+					let opciones =
+						'<option value="" selected disabled>Selecciona un color</option>';
+
+					for (let i = 0; i < data.items.length; i++) {
+						opciones += "<option>" + esc(data.items[i].nombre) + "</option>";
+					}
+					document.getElementById("color").innerHTML = opciones;
+				} catch (e) {
+					// Si falla, el select queda con la opción por defecto.
+				}
+			}
+			document.getElementById("restock").addEventListener("submit", async function (event) {
+				event.preventDefault();
+				if (!IPNStore.validateForm(event.target)) return;
+				try {
+					const data = await IPNStore.api("api/productos.php?accion=reabastecer", {
+						method: "POST",
+						body: {
+							codigo: document.getElementById("restockId").value,
+							cantidad: Number(document.getElementById("restockQty").value),
+						},
+					});
+					alert("Reabastecimiento registrado. Nuevo stock: " + data.stock + " unidades.");
+					event.target.reset();
+					draw();
+					drawMovements();
+				} catch (e) {
+					alert(e.message);
+				}
+			});
+
+			document.getElementById("enOferta").addEventListener("change", function (event) {
+				document
+					.getElementById("descuentoBox")
+					.classList.toggle("d-none", !event.target.checked);
+			});
+
+			// Registro de producto en dos pasos, como pide la entrega: al dar clic en
+			// Registrar se muestran TODOS los datos ingresados para confirmarlos
+			// (Aceptar guarda en la base de datos; Modificar regresa al formulario
+			// con los datos precargados). La imagen solo se sube al aceptar.
+			let pendingProduct = null;
+
+			function filaConfirmacion(etiqueta, valor) {
+				return (
+					'<dt class="col-sm-3">' +
+					etiqueta +
+					'</dt><dd class="col-sm-9">' +
+					esc(String(valor)) +
+					"</dd>"
+				);
+			}
+
+			document
+				.getElementById("newProduct")
+				.addEventListener("submit", async function (event) {
+					event.preventDefault();
+					if (!IPNStore.validateForm(event.target)) return;
+					const file = document.getElementById("imagen").files[0];
+					if (!file) {
+						alert("Selecciona una imagen para el producto.");
+						return;
+					}
+					const session = await IPNStore.getSession();
+					pendingProduct = {
+						file: file,
+						datos: {
+							codigo: document.getElementById("codigo").value,
+							nombre: document.getElementById("nombre").value,
+							descripcion: document.getElementById("descripcion").value,
+							categoria: document.getElementById("categoria").value,
+							color: document.getElementById("color").value,
+							precio: Number(document.getElementById("precio").value),
+							stock: Number(document.getElementById("existencias").value),
+							en_oferta: document.getElementById("enOferta").checked,
+							porcentaje_descuento:
+								Number(document.getElementById("descuento").value) || 0,
+						},
+					};
+					const d = pendingProduct.datos;
+					let nombreUsuario = "";
+					if (session) {
+						nombreUsuario = session.nombre;
+					}
+					document.getElementById("confirmGreeting").textContent =
+						"Hola " + nombreUsuario + ", el producto que estás registrando es:";
+					let confirmacionHtml = "";
+					confirmacionHtml += filaConfirmacion("Código", d.codigo);
+					confirmacionHtml += filaConfirmacion("Nombre", d.nombre);
+					confirmacionHtml += filaConfirmacion("Categoría", d.categoria);
+					confirmacionHtml += filaConfirmacion("Color", d.color);
+					confirmacionHtml += filaConfirmacion("Precio", IPNStore.money(d.precio));
+					confirmacionHtml += filaConfirmacion("Existencias", d.stock);
+					confirmacionHtml += filaConfirmacion("Descripción", d.descripcion);
+					if (d.en_oferta) {
+						confirmacionHtml += filaConfirmacion("En oferta", "Sí");
+						confirmacionHtml += filaConfirmacion(
+							"Descuento",
+							d.porcentaje_descuento + "%",
+						);
+					} else {
+						confirmacionHtml += filaConfirmacion("En oferta", "No");
+					}
+					confirmacionHtml += filaConfirmacion("Imagen", file.name);
+					document.getElementById("confirmData").innerHTML = confirmacionHtml;
+					document.getElementById("nuevo-producto").classList.add("d-none");
+					document.getElementById("confirmProduct").classList.remove("d-none");
+					document
+						.getElementById("confirmProduct")
+						.scrollIntoView({ behavior: "smooth" });
+				});
+
+			document.getElementById("confirmAccept").addEventListener("click", async function () {
+				if (!pendingProduct) return;
+				try {
+					const formData = new FormData();
+					formData.append("imagen", pendingProduct.file);
+					const upload = await IPNStore.api("api/subir_imagen.php", {
+						method: "POST",
+						body: formData,
+					});
+					// Se copian los datos confirmados y se agrega el nombre de la imagen.
+					const datos = {};
+					for (const campo in pendingProduct.datos) {
+						datos[campo] = pendingProduct.datos[campo];
+					}
+					datos.imagen = upload.imagen;
+					await IPNStore.api("api/productos.php", { method: "POST", body: datos });
+					alert("Tus datos fueron guardados correctamente.");
+					pendingProduct = null;
+					const form = document.getElementById("newProduct");
+					form.reset();
+					document.getElementById("descuentoBox").classList.add("d-none");
+					document.getElementById("confirmProduct").classList.add("d-none");
+					document.getElementById("nuevo-producto").classList.remove("d-none");
+					draw();
+				} catch (e) {
+					alert(e.message);
+				}
+			});
+
+			document.getElementById("confirmEdit").addEventListener("click", function () {
+				// Modificar: se regresa al formulario con los datos precargados
+				// (el formulario nunca se limpió), sin guardar nada.
+				pendingProduct = null;
+				document.getElementById("confirmProduct").classList.add("d-none");
+				document.getElementById("nuevo-producto").classList.remove("d-none");
+			});
+
+			document.getElementById("newProduct").addEventListener("reset", function () {
+				document.getElementById("descuentoBox").classList.add("d-none");
+			});
+
+			document.addEventListener("DOMContentLoaded", function () {
+				draw();
+				drawOrders();
+				drawMovements();
+				loadColors();
+			});
+		</script>
+	</body>
+</html>

@@ -1,61 +1,163 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registro | IPN Store</title><link href="../styles/bootstrap.min.css" rel="stylesheet"><link href="../styles/estilos.css" rel="stylesheet"></head>
-<body data-root="../"><header data-site-nav></header>
-<main class="container py-4"><div class="formulario-proyecto mx-auto"><h1>Crear cuenta</h1>
-  <form id="registerForm" class="card card-body shadow-sm" data-validate data-action="register" novalidate>
-    <div class="mb-3"><label for="nombre" class="form-label">Nombre completo</label><label class="error-message text-danger d-block"></label><input id="nombre" class="form-control" data-pattern="name" data-error="Ingresa un nombre válido."></div>
-    <div class="mb-3"><label for="correo" class="form-label">Correo electrónico</label><label class="error-message text-danger d-block"></label><input id="correo" class="form-control" data-pattern="email" data-error="Ingresa un correo válido."></div>
-    <div class="mb-3"><label for="telefono" class="form-label">Teléfono</label><label class="error-message text-danger d-block"></label><input id="telefono" class="form-control" data-pattern="phone" data-error="El teléfono debe tener 10 dígitos."></div>
-    <div class="mb-3"><label for="password" class="form-label">Contraseña</label><label class="error-message text-danger d-block"></label><input id="password" type="password" class="form-control" data-pattern="password" data-error="Mínimo 8 caracteres, con al menos una letra y un dígito."></div>
-    <div class="mb-4"><label for="confirm" class="form-label">Confirmar contraseña</label><label id="confirmError" class="error-message text-danger d-block"></label><input id="confirm" type="password" class="form-control" data-pattern="password" data-error="Mínimo 8 caracteres, con al menos una letra y un dígito."></div>
-    <div class="d-flex gap-3"><button type="submit" class="btn btn-primary w-50">Registrar</button><button type="reset" class="btn btn-success w-50">Limpiar</button></div>
-  </form>
-  <section id="confirmacion" class="card card-body shadow-sm d-none" aria-live="polite">
-    <h2 class="h4">Confirmar registro</h2>
-    <p id="confirmacionTexto"></p>
-    <dl id="confirmacionDatos" class="row mb-4"></dl>
-    <div class="d-flex gap-3"><button id="aceptarRegistro" type="button" class="btn btn-primary w-50">Aceptar</button><button id="modificarRegistro" type="button" class="btn btn-outline-secondary w-50">Modificar</button></div>
-  </section>
-</div></main>
-<footer data-site-footer class="footer-institucional py-4"></footer><script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js?v=20261206-4"></script><script>
-let datosRegistro = null;
-function register(form) {
-  const password = form.querySelector("#password").value;
-  const confirm = form.querySelector("#confirm").value;
-  if (password !== confirm) { document.getElementById("confirmError").textContent = "Las contraseñas no coinciden."; alert("Verifica el campo de confirmación."); return; }
-  datosRegistro = {
-    nombre: form.querySelector("#nombre").value.trim(),
-    correo: form.querySelector("#correo").value.trim(),
-    telefono: form.querySelector("#telefono").value.trim(),
-    password: password,
-    confirmar: confirm
-  };
-  const esc = IPNStore.escapeHtml;
-  document.getElementById("confirmacionTexto").textContent = "Hola " + datosRegistro.nombre + ", el usuario que estás registrando es:";
-  document.getElementById("confirmacionDatos").innerHTML =
-    "<dt class=\"col-sm-4\">Nombre</dt><dd class=\"col-sm-8\">" + esc(datosRegistro.nombre) + "</dd>" +
-    "<dt class=\"col-sm-4\">Correo</dt><dd class=\"col-sm-8\">" + esc(datosRegistro.correo) + "</dd>" +
-    "<dt class=\"col-sm-4\">Teléfono</dt><dd class=\"col-sm-8\">" + esc(datosRegistro.telefono) + "</dd>" +
-    "<dt class=\"col-sm-4\">Contraseña</dt><dd class=\"col-sm-8\">••••••••</dd>" +
-    "<dt class=\"col-sm-4\">Confirmación</dt><dd class=\"col-sm-8\">••••••••</dd>";
-  form.classList.add("d-none");
-  document.getElementById("confirmacion").classList.remove("d-none");
-}
-document.getElementById("modificarRegistro").addEventListener("click", function () {
-  document.getElementById("confirmacion").classList.add("d-none");
-  document.getElementById("registerForm").classList.remove("d-none");
-});
-document.getElementById("aceptarRegistro").addEventListener("click", async function () {
-  if (!datosRegistro) return;
-  this.disabled = true;
-  try {
-    await IPNStore.api("api/auth/registro.php", { method: "POST", body: datosRegistro });
-    alert("Tus datos fueron guardados correctamente. Ahora inicia sesión.");
-    location.href = "../login/";
-  } catch (e) {
-    alert(e.message);
-    this.disabled = false;
-  }
-});
-</script></body></html>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Registro | IPN Store</title>
+		<link href="../styles/bootstrap.min.css" rel="stylesheet" />
+		<link href="../styles/estilos.css" rel="stylesheet" />
+	</head>
+	<body data-root="../">
+		<header data-site-nav></header>
+		<main class="container py-4">
+			<div class="formulario-proyecto mx-auto">
+				<h1>Crear cuenta</h1>
+				<form
+					id="registerForm"
+					class="card card-body shadow-sm"
+					data-validate
+					data-action="register"
+					novalidate
+				>
+					<div class="mb-3">
+						<label for="nombre" class="form-label">Nombre completo</label
+						><label class="error-message text-danger d-block"></label
+						><input
+							id="nombre"
+							class="form-control"
+							data-pattern="name"
+							data-error="Ingresa un nombre válido."
+						/>
+					</div>
+					<div class="mb-3">
+						<label for="correo" class="form-label">Correo electrónico</label
+						><label class="error-message text-danger d-block"></label
+						><input
+							id="correo"
+							class="form-control"
+							data-pattern="email"
+							data-error="Ingresa un correo válido."
+						/>
+					</div>
+					<div class="mb-3">
+						<label for="telefono" class="form-label">Teléfono</label
+						><label class="error-message text-danger d-block"></label
+						><input
+							id="telefono"
+							class="form-control"
+							data-pattern="phone"
+							data-error="El teléfono debe tener 10 dígitos."
+						/>
+					</div>
+					<div class="mb-3">
+						<label for="password" class="form-label">Contraseña</label
+						><label class="error-message text-danger d-block"></label
+						><input
+							id="password"
+							type="password"
+							class="form-control"
+							data-pattern="password"
+							data-error="Mínimo 8 caracteres, con al menos una letra y un dígito."
+						/>
+					</div>
+					<div class="mb-4">
+						<label for="confirm" class="form-label">Confirmar contraseña</label
+						><label id="confirmError" class="error-message text-danger d-block"></label
+						><input
+							id="confirm"
+							type="password"
+							class="form-control"
+							data-pattern="password"
+							data-error="Mínimo 8 caracteres, con al menos una letra y un dígito."
+						/>
+					</div>
+					<div class="d-flex gap-3">
+						<button type="submit" class="btn btn-primary w-50">Registrar</button
+						><button type="reset" class="btn btn-success w-50">Limpiar</button>
+					</div>
+				</form>
+				<section
+					id="confirmacion"
+					class="card card-body shadow-sm d-none"
+					aria-live="polite"
+				>
+					<h2 class="h4">Confirmar registro</h2>
+					<p id="confirmacionTexto"></p>
+					<dl id="confirmacionDatos" class="row mb-4"></dl>
+					<div class="d-flex gap-3">
+						<button id="aceptarRegistro" type="button" class="btn btn-primary w-50">
+							Aceptar</button
+						><button
+							id="modificarRegistro"
+							type="button"
+							class="btn btn-outline-secondary w-50"
+						>
+							Modificar
+						</button>
+					</div>
+				</section>
+			</div>
+		</main>
+		<footer data-site-footer class="footer-institucional py-4"></footer>
+		<script src="../scripts/bootstrap.bundle.min.js"></script>
+		<script src="../scripts/app.js?v=20261207-1"></script>
+		<script>
+			// Datos guardados temporalmente mientras el usuario confirma el registro.
+			let datosRegistro = null;
+			// Primero muestra todos los datos. Todavía no guarda nada en la base de datos.
+			function register(form) {
+				const password = form.querySelector("#password").value;
+				const confirm = form.querySelector("#confirm").value;
+				if (password !== confirm) {
+					document.getElementById("confirmError").textContent =
+						"Las contraseñas no coinciden.";
+					alert("Verifica el campo de confirmación.");
+					return;
+				}
+				datosRegistro = {
+					nombre: form.querySelector("#nombre").value.trim(),
+					correo: form.querySelector("#correo").value.trim(),
+					telefono: form.querySelector("#telefono").value.trim(),
+					password: password,
+					confirmar: confirm,
+				};
+				const esc = IPNStore.escapeHtml;
+				document.getElementById("confirmacionTexto").textContent =
+					"Hola " + datosRegistro.nombre + ", el usuario que estás registrando es:";
+				document.getElementById("confirmacionDatos").innerHTML =
+					'<dt class="col-sm-4">Nombre</dt><dd class="col-sm-8">' +
+					esc(datosRegistro.nombre) +
+					"</dd>" +
+					'<dt class="col-sm-4">Correo</dt><dd class="col-sm-8">' +
+					esc(datosRegistro.correo) +
+					"</dd>" +
+					'<dt class="col-sm-4">Teléfono</dt><dd class="col-sm-8">' +
+					esc(datosRegistro.telefono) +
+					"</dd>" +
+					'<dt class="col-sm-4">Contraseña</dt><dd class="col-sm-8">••••••••</dd>' +
+					'<dt class="col-sm-4">Confirmación</dt><dd class="col-sm-8">••••••••</dd>';
+				form.classList.add("d-none");
+				document.getElementById("confirmacion").classList.remove("d-none");
+			}
+			document.getElementById("modificarRegistro").addEventListener("click", function () {
+				document.getElementById("confirmacion").classList.add("d-none");
+				document.getElementById("registerForm").classList.remove("d-none");
+			});
+			document.getElementById("aceptarRegistro").addEventListener("click", async function () {
+				if (!datosRegistro) return;
+				this.disabled = true;
+				try {
+					await IPNStore.api("api/auth/registro.php", {
+						method: "POST",
+						body: datosRegistro,
+					});
+					alert("Tus datos fueron guardados correctamente. Ahora inicia sesión.");
+					location.href = "../login/";
+				} catch (e) {
+					alert(e.message);
+					this.disabled = false;
+				}
+			});
+		</script>
+	</body>
+</html>

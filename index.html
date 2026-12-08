@@ -1,181 +1,396 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Tienda IPN</title>
+		<link rel="icon" type="image/png" href="imgs/logo_equipo3.png" />
+		<link href="styles/estilos.css" rel="stylesheet" />
+		<link href="styles/bootstrap.min.css" rel="stylesheet" />
+	</head>
 
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Tienda IPN</title>
-        <link rel="icon" type="image/png" href="imgs/logo_equipo3.png">
-        <link href="styles/estilos.css" rel="stylesheet">
-        <link href="styles/bootstrap.min.css" rel="stylesheet">
-    </head>
+	<body data-root="./" style="background-color: #ebe5d5">
+		<header>
+			<div class="encabezado-proyecto sticky-top">
+				<nav class="navbar navbar-expand-lg navbar-dark">
+					<div class="container">
+						<div class="navbar-brand d-flex align-items-center gap-3">
+							<a href="https://www.ipn.mx/">
+								<img
+									src="imgs/LogoIPNBlanco.png"
+									alt="Instituto Politécnico Nacional"
+									class="logo-ipn"
+								/>
+							</a>
+							<a class="marca-ipn link-navbar" href="https://www.ipn.mx/">
+								<span class="marca-ipn-linea1">Instituto</span>
+								<span class="marca-ipn-linea2">Politécnico Nacional</span>
+							</a>
+							<span class="divisor-marca"></span>
 
-    <body data-root="./" style="background-color: #ebe5d5;">
+							<span class="nombre-tienda">
+								<a href="index.html" class="link-navbar">
+									<span class="nombre-tienda-linea1">IPN Store</span>
+								</a>
+								<a href="https://www.escom.ipn.mx/" class="link-navbar">
+									<span class="nombre-tienda-linea2">ESCOM · IPN</span>
+								</a>
+							</span>
+						</div>
+						<button
+							class="navbar-toggler"
+							type="button"
+							data-bs-toggle="collapse"
+							data-bs-target="#menuPrincipal"
+						>
+							<span class="navbar-toggler-icon"></span>
+						</button>
 
-        <header>
-            <div class="encabezado-proyecto sticky-top">
-                <nav class="navbar navbar-expand-lg navbar-dark">
-                    <div class="container">
-                        <div class="navbar-brand d-flex align-items-center gap-3">
-                        <a href="https://www.ipn.mx/">
-                            <img src="imgs/LogoIPNBlanco.png" alt="Instituto Politécnico Nacional" class="logo-ipn">
-                        </a>
-                        <a class="marca-ipn link-navbar" href="https://www.ipn.mx/">
-                            <span class="marca-ipn-linea1">Instituto</span>
-                            <span class="marca-ipn-linea2">Politécnico Nacional</span>
-                        </a>
-                        <span class="divisor-marca"></span>
-                        
-                        <span class="nombre-tienda">
-                            <a href="index.html" class="link-navbar">
-                                <span class="nombre-tienda-linea1">IPN Store</span>
-                            </a>
-                            <a href="https://www.escom.ipn.mx/" class="link-navbar">
-                                <span class="nombre-tienda-linea2">ESCOM · IPN</span>
-                            </a>
-                        </span>
-                    </div>
-                    <button class="navbar-toggler" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#menuPrincipal">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                
-                <div class="collapse navbar-collapse" id="menuPrincipal">
-                        <ul class="navbar-nav ms-auto">
-                            <li class="nav-item">
-                                <a class="nav-link" href="index.html">Inicio</a>
-                            </li>
-                                <li class="nav-item"><a class="nav-link" href="catalogo/">Catálogo</a></li>
-                                <li class="nav-item"><a class="nav-link" href="carrito/" aria-label="Carrito de compras"><span aria-hidden="true">🛒</span><span class="visually-hidden">Carrito de compras</span> <span class="badge bg-light text-dark" data-cart-count>0</span></a></li>
-                                <li class="nav-item" data-profile-nav></li>
-                                <li class="nav-item" data-role-nav></li>
-                                <li class="nav-item"><a class="nav-link" href="login/" data-session-link>Iniciar sesión</a></li>
-                    </ul>
-                    </div>
-                </div>
-            </nav>
-        </div>
-    </header>
+						<div class="collapse navbar-collapse" id="menuPrincipal">
+							<ul class="navbar-nav ms-auto">
+								<li class="nav-item">
+									<a class="nav-link" href="index.html">Inicio</a>
+								</li>
+								<li class="nav-item">
+									<a class="nav-link" href="catalogo/">Catálogo</a>
+								</li>
+								<li class="nav-item">
+									<a
+										class="nav-link"
+										href="carrito/"
+										aria-label="Carrito de compras"
+										><span aria-hidden="true">🛒</span
+										><span class="visually-hidden">Carrito de compras</span>
+										<span class="badge bg-light text-dark" data-cart-count
+											>0</span
+										></a
+									>
+								</li>
+								<li class="nav-item" data-profile-nav></li>
+								<li class="nav-item" data-role-nav></li>
+								<li class="nav-item">
+									<a class="nav-link" href="login/" data-session-link
+										>Iniciar sesión</a
+									>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</nav>
+			</div>
+		</header>
 
-        <section>
-            <div id="carouselExampleIndicators" class="carousel slide" data-bs-ride="carousel" data-bs-interval="4500">
-            <div class="carousel-indicators">
-                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
-                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="1" aria-label="Slide 2"></button>
-                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="2" aria-label="Slide 3"></button>
-                <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="3" aria-label="Slide 4"></button>
-            </div>
-            <div class="carousel-inner">
-                <div class="carousel-item active">
-                    <img src="imgs/ipn1.png" class="d-block w-100" alt="playera1">
-                    <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-75 p-3 rounded">
-                        <h5>Playera Guinda IPN</h5>
-                        <p><span class="badge bg-danger">10% de Descuento</span> De $476 a solo $428.40 MXN</p>
-                        <a href="catalogo/" class="btn btn-sm btn-outline-light">Ver producto</a>
-                    </div>
-                </div>
-                <div class="carousel-item">
-                    <img src="imgs/ipn2.png" class="d-block w-100" alt="sudadera1">
-                    <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-75 p-3 rounded">
-                        <h5>Sudadera Negra IPN</h5>
-                        <p><span class="badge bg-danger">10% de Descuento</span> De $680 a solo $612 MXN</p>
-                        <a href="catalogo/" class="btn btn-sm btn-outline-light">Ver producto</a>
-                    </div>
-                </div>
-                <div class="carousel-item">
-                    <img src="imgs/ipn3.png" class="d-block w-100" alt="playera2">
-                    <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-75 p-3 rounded">
-                        <h5>Playera de Calaca Chida IPN</h5>
-                        <p><span class="badge bg-danger">10% de Descuento</span> De $900 a solo $810 MXN</p>
-                        <a href="catalogo/" class="btn btn-sm btn-outline-light">Ver producto</a>
-                    </div>
-                </div>
-                <div class="carousel-item">
-                    <img src="imgs/ipn4.png" class="d-block w-100" alt="gorra1">
-                    <div class="carousel-caption d-none d-md-block bg-dark bg-opacity-75 p-3 rounded">
-                        <h5>Gorra ESCA Guinda IPN</h5>
-                        <p><span class="badge bg-danger">10% de Descuento</span> De $360 a solo $324 MXN</p>
-                        <a href="catalogo/" class="btn btn-sm btn-outline-light">Ver producto</a>
-                    </div>
-                </div>
-            </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Previous</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Next</span>
-            </button>
-            </div>
-        </section>
+		<section>
+			<div
+				id="carouselExampleIndicators"
+				class="carousel slide"
+				data-bs-ride="carousel"
+				data-bs-interval="4500"
+			>
+				<div class="carousel-indicators">
+					<button
+						type="button"
+						data-bs-target="#carouselExampleIndicators"
+						data-bs-slide-to="0"
+						class="active"
+						aria-current="true"
+						aria-label="Slide 1"
+					></button>
+					<button
+						type="button"
+						data-bs-target="#carouselExampleIndicators"
+						data-bs-slide-to="1"
+						aria-label="Slide 2"
+					></button>
+					<button
+						type="button"
+						data-bs-target="#carouselExampleIndicators"
+						data-bs-slide-to="2"
+						aria-label="Slide 3"
+					></button>
+					<button
+						type="button"
+						data-bs-target="#carouselExampleIndicators"
+						data-bs-slide-to="3"
+						aria-label="Slide 4"
+					></button>
+				</div>
+				<div class="carousel-inner">
+					<div class="carousel-item active">
+						<img src="imgs/ipn1.png" class="d-block w-100" alt="playera1" />
+						<div
+							class="carousel-caption d-none d-md-block bg-dark bg-opacity-75 p-3 rounded"
+						>
+							<h5>Playera Guinda IPN</h5>
+							<p>
+								<span class="badge bg-danger">10% de Descuento</span> De $476 a solo
+								$428.40 MXN
+							</p>
+							<a href="catalogo/" class="btn btn-sm btn-outline-light"
+								>Ver producto</a
+							>
+						</div>
+					</div>
+					<div class="carousel-item">
+						<img src="imgs/ipn2.png" class="d-block w-100" alt="sudadera1" />
+						<div
+							class="carousel-caption d-none d-md-block bg-dark bg-opacity-75 p-3 rounded"
+						>
+							<h5>Sudadera Negra IPN</h5>
+							<p>
+								<span class="badge bg-danger">10% de Descuento</span> De $680 a solo
+								$612 MXN
+							</p>
+							<a href="catalogo/" class="btn btn-sm btn-outline-light"
+								>Ver producto</a
+							>
+						</div>
+					</div>
+					<div class="carousel-item">
+						<img src="imgs/ipn3.png" class="d-block w-100" alt="playera2" />
+						<div
+							class="carousel-caption d-none d-md-block bg-dark bg-opacity-75 p-3 rounded"
+						>
+							<h5>Playera de Calaca Chida IPN</h5>
+							<p>
+								<span class="badge bg-danger">10% de Descuento</span> De $900 a solo
+								$810 MXN
+							</p>
+							<a href="catalogo/" class="btn btn-sm btn-outline-light"
+								>Ver producto</a
+							>
+						</div>
+					</div>
+					<div class="carousel-item">
+						<img src="imgs/ipn4.png" class="d-block w-100" alt="gorra1" />
+						<div
+							class="carousel-caption d-none d-md-block bg-dark bg-opacity-75 p-3 rounded"
+						>
+							<h5>Gorra ESCA Guinda IPN</h5>
+							<p>
+								<span class="badge bg-danger">10% de Descuento</span> De $360 a solo
+								$324 MXN
+							</p>
+							<a href="catalogo/" class="btn btn-sm btn-outline-light"
+								>Ver producto</a
+							>
+						</div>
+					</div>
+				</div>
+				<button
+					class="carousel-control-prev"
+					type="button"
+					data-bs-target="#carouselExampleIndicators"
+					data-bs-slide="prev"
+				>
+					<span class="carousel-control-prev-icon" aria-hidden="true"></span>
+					<span class="visually-hidden">Previous</span>
+				</button>
+				<button
+					class="carousel-control-next"
+					type="button"
+					data-bs-target="#carouselExampleIndicators"
+					data-bs-slide="next"
+				>
+					<span class="carousel-control-next-icon" aria-hidden="true"></span>
+					<span class="visually-hidden">Next</span>
+				</button>
+			</div>
+		</section>
 
-        <main>
-            <section class="container py-5">
-                <div class="row align-items-center g-4">
-                    <div class="col-lg-7">
-                        <span class="badge rounded-pill text-bg-light border mb-3">Orgullo politécnico</span>
-                        <h1 class="display-5 fw-bold">Lleva contigo el espíritu del IPN.</h1>
-                        <p class="lead text-secondary">Descubre ropa, accesorios, souvenirs y papelería oficial para vivir tu identidad politécnica dentro y fuera de ESCOM.</p>
-                        <div class="d-flex flex-wrap gap-2"><a href="catalogo/" class="btn boton-g btn-lg">Explorar catálogo</a><a href="#beneficios" class="btn btn-outline-secondary btn-lg">Conoce IPN Store</a></div>
-                    </div>
-                    <div class="col-lg-5">
-                        <div class="card border-0 shadow-sm home-highlight">
-                            <div class="card-body p-4"><p class="text-uppercase small fw-bold text-secondary mb-2">Colección destacada</p><h2 class="h3">Detalles que representan tu comunidad</h2><p class="text-secondary mb-0">Productos seleccionados para estudiantes, egresados y toda la comunidad politécnica.</p></div>
-                        </div>
-                    </div>
-                </div>
-            </section>
+		<main>
+			<section class="container py-5">
+				<div class="row align-items-center g-4">
+					<div class="col-lg-7">
+						<span class="badge rounded-pill text-bg-light border mb-3"
+							>Orgullo politécnico</span
+						>
+						<h1 class="display-5 fw-bold">Lleva contigo el espíritu del IPN.</h1>
+						<p class="lead text-secondary">
+							Descubre ropa, accesorios, souvenirs y papelería oficial para vivir tu
+							identidad politécnica dentro y fuera de ESCOM.
+						</p>
+						<div class="d-flex flex-wrap gap-2">
+							<a href="catalogo/" class="btn boton-g btn-lg">Explorar catálogo</a
+							><a href="#beneficios" class="btn btn-outline-secondary btn-lg"
+								>Conoce IPN Store</a
+							>
+						</div>
+					</div>
+					<div class="col-lg-5">
+						<div class="card border-0 shadow-sm home-highlight">
+							<div class="card-body p-4">
+								<p class="text-uppercase small fw-bold text-secondary mb-2">
+									Colección destacada
+								</p>
+								<h2 class="h3">Detalles que representan tu comunidad</h2>
+								<p class="text-secondary mb-0">
+									Productos seleccionados para estudiantes, egresados y toda la
+									comunidad politécnica.
+								</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
 
-            <section id="beneficios" class="container pb-5">
-                <div class="row g-3">
-                    <div class="col-md-4"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><h2 class="h5">Productos con identidad</h2><p class="text-secondary mb-0">Diseños inspirados en la tradición, energía y orgullo del Instituto Politécnico Nacional.</p></div></div></div>
-                    <div class="col-md-4"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><h2 class="h5">Compra fácil y segura</h2><p class="text-secondary mb-0">Explora el catálogo, arma tu carrito y completa tu pedido en pocos pasos.</p></div></div></div>
-                    <div class="col-md-4"><div class="card h-100 border-0 shadow-sm"><div class="card-body"><h2 class="h5">Para toda la comunidad</h2><p class="text-secondary mb-0">Encuentra un detalle para ti o un regalo especial para otro orgulloso politécnico.</p></div></div></div>
-                </div>
-            </section>
+			<section id="beneficios" class="container pb-5">
+				<div class="row g-3">
+					<div class="col-md-4">
+						<div class="card h-100 border-0 shadow-sm">
+							<div class="card-body">
+								<h2 class="h5">Productos con identidad</h2>
+								<p class="text-secondary mb-0">
+									Diseños inspirados en la tradición, energía y orgullo del
+									Instituto Politécnico Nacional.
+								</p>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4">
+						<div class="card h-100 border-0 shadow-sm">
+							<div class="card-body">
+								<h2 class="h5">Compra fácil y segura</h2>
+								<p class="text-secondary mb-0">
+									Explora el catálogo, arma tu carrito y completa tu pedido en
+									pocos pasos.
+								</p>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-4">
+						<div class="card h-100 border-0 shadow-sm">
+							<div class="card-body">
+								<h2 class="h5">Para toda la comunidad</h2>
+								<p class="text-secondary mb-0">
+									Encuentra un detalle para ti o un regalo especial para otro
+									orgulloso politécnico.
+								</p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
 
-            <section class="container pb-5">
-                <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3"><div><p class="text-uppercase small fw-bold text-secondary mb-1">Descubre tu estilo</p><h2 class="mb-0">Compra por categoría</h2></div><a href="catalogo/" class="link-dark fw-semibold">Ver todo el catálogo →</a></div>
-                <div class="row g-3">
-                    <div class="col-6 col-lg-3"><a href="catalogo/" class="home-category card border-0 shadow-sm text-decoration-none"><img src="imgs/ipn1.png" class="card-img-top" alt="Ropa IPN"><div class="card-body"><h3 class="h6 mb-0">Ropa</h3></div></a></div>
-                    <div class="col-6 col-lg-3"><a href="catalogo/" class="home-category card border-0 shadow-sm text-decoration-none"><img src="imgs/ipn4.png" class="card-img-top" alt="Accesorios IPN"><div class="card-body"><h3 class="h6 mb-0">Accesorios</h3></div></a></div>
-                    <div class="col-6 col-lg-3"><a href="catalogo/" class="home-category card border-0 shadow-sm text-decoration-none"><img src="imgs/ipn14.png" class="card-img-top" alt="Souvenirs IPN"><div class="card-body"><h3 class="h6 mb-0">Souvenirs</h3></div></a></div>
-                    <div class="col-6 col-lg-3"><a href="catalogo/" class="home-category card border-0 shadow-sm text-decoration-none"><img src="imgs/ipn10.png" class="card-img-top" alt="Papelería IPN"><div class="card-body"><h3 class="h6 mb-0">Papelería</h3></div></a></div>
-                </div>
-            </section>
+			<section class="container pb-5">
+				<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+					<div>
+						<p class="text-uppercase small fw-bold text-secondary mb-1">
+							Descubre tu estilo
+						</p>
+						<h2 class="mb-0">Compra por categoría</h2>
+					</div>
+					<a href="catalogo/" class="link-dark fw-semibold">Ver todo el catálogo →</a>
+				</div>
+				<div class="row g-3">
+					<div class="col-6 col-lg-3">
+						<a
+							href="catalogo/"
+							class="home-category card border-0 shadow-sm text-decoration-none"
+							><img src="imgs/ipn1.png" class="card-img-top" alt="Ropa IPN" />
+							<div class="card-body"><h3 class="h6 mb-0">Ropa</h3></div></a
+						>
+					</div>
+					<div class="col-6 col-lg-3">
+						<a
+							href="catalogo/"
+							class="home-category card border-0 shadow-sm text-decoration-none"
+							><img src="imgs/ipn4.png" class="card-img-top" alt="Accesorios IPN" />
+							<div class="card-body"><h3 class="h6 mb-0">Accesorios</h3></div></a
+						>
+					</div>
+					<div class="col-6 col-lg-3">
+						<a
+							href="catalogo/"
+							class="home-category card border-0 shadow-sm text-decoration-none"
+							><img src="imgs/ipn14.png" class="card-img-top" alt="Souvenirs IPN" />
+							<div class="card-body"><h3 class="h6 mb-0">Souvenirs</h3></div></a
+						>
+					</div>
+					<div class="col-6 col-lg-3">
+						<a
+							href="catalogo/"
+							class="home-category card border-0 shadow-sm text-decoration-none"
+							><img src="imgs/ipn10.png" class="card-img-top" alt="Papelería IPN" />
+							<div class="card-body"><h3 class="h6 mb-0">Papelería</h3></div></a
+						>
+					</div>
+				</div>
+			</section>
 
-            <section class="container pb-5">
-                <div class="d-flex justify-content-between align-items-end mb-3"><div><p class="text-uppercase small fw-bold text-secondary mb-1">Selección para ti</p><h2 class="mb-0">Podría interesarte</h2></div></div>
-                <div class="cont-tarjetas">
-                    <div class="card tarjetita" style="width: 18rem;"><img src="imgs/ipn2.png" class="card-img-top" alt="Sudadera negra IPN"><div class="card-body"><h5 class="card-title">Catálogo</h5><p class="card-text">Explora nuestra colección y encuentra el artículo que representa tu estilo.</p><a href="catalogo/" class="btn boton-g">Explorar catálogo</a></div></div>
-                    <div class="card tarjetita" style="width: 18rem;"><img src="imgs/ipn14.png" class="card-img-top" alt="Peluche burrito IPN"><div class="card-body"><h5 class="card-title">Ofertas</h5><p class="card-text">Aprovecha piezas seleccionadas y no dejes pasar tus favoritas.</p><a href="catalogo/" class="btn boton-g">Ver ofertas</a></div></div>
-                    <div class="card tarjetita" style="width: 18rem;"><img src="imgs/LogoIPN.png" class="card-img-top fittear" alt="Logo IPN"><div class="card-body"><h5 class="card-title">Tu cuenta</h5><p class="card-text">Inicia sesión para continuar tu compra y consultar tus opciones.</p><a href="login/" class="btn boton-g">Iniciar sesión</a></div></div>
-                </div>
-            </section>
-        </main>
+			<section class="container pb-5">
+				<div class="d-flex justify-content-between align-items-end mb-3">
+					<div>
+						<p class="text-uppercase small fw-bold text-secondary mb-1">
+							Selección para ti
+						</p>
+						<h2 class="mb-0">Podría interesarte</h2>
+					</div>
+				</div>
+				<div class="cont-tarjetas">
+					<div class="card tarjetita" style="width: 18rem">
+						<img src="imgs/ipn2.png" class="card-img-top" alt="Sudadera negra IPN" />
+						<div class="card-body">
+							<h5 class="card-title">Catálogo</h5>
+							<p class="card-text">
+								Explora nuestra colección y encuentra el artículo que representa tu
+								estilo.
+							</p>
+							<a href="catalogo/" class="btn boton-g">Explorar catálogo</a>
+						</div>
+					</div>
+					<div class="card tarjetita" style="width: 18rem">
+						<img src="imgs/ipn14.png" class="card-img-top" alt="Peluche burrito IPN" />
+						<div class="card-body">
+							<h5 class="card-title">Ofertas</h5>
+							<p class="card-text">
+								Aprovecha piezas seleccionadas y no dejes pasar tus favoritas.
+							</p>
+							<a href="catalogo/" class="btn boton-g">Ver ofertas</a>
+						</div>
+					</div>
+					<div class="card tarjetita" style="width: 18rem">
+						<img src="imgs/LogoIPN.png" class="card-img-top fittear" alt="Logo IPN" />
+						<div class="card-body">
+							<h5 class="card-title">Tu cuenta</h5>
+							<p class="card-text">
+								Inicia sesión para continuar tu compra y consultar tus opciones.
+							</p>
+							<a href="login/" class="btn boton-g">Iniciar sesión</a>
+						</div>
+					</div>
+				</div>
+			</section>
+		</main>
 
-        <footer class="footer-institucional py-4 mt-auto">
-            <div class="container d-flex align-items-center justify-content-center gap-3">
-                
-                <!-- Logos institucionales -->
-                <img src="imgs/LogoIPN.png" alt="Logotipo del Instituto Politécnico Nacional" class="logo-footer">
-                <img src="imgs/escudo_ESCOM.svg" alt="Logotipo de la Escuela Superior de Cómputo" class="logo-footer">
+		<footer class="footer-institucional py-4 mt-auto">
+			<div class="container d-flex align-items-center justify-content-center gap-3">
+				<!-- Logos institucionales -->
+				<img
+					src="imgs/LogoIPN.png"
+					alt="Logotipo del Instituto Politécnico Nacional"
+					class="logo-footer"
+				/>
+				<img
+					src="imgs/escudo_ESCOM.svg"
+					alt="Logotipo de la Escuela Superior de Cómputo"
+					class="logo-footer"
+				/>
 
-                <!-- Barra vertical divisoria -->
-                <div class="vr custom-vr"></div>
+				<!-- Barra vertical divisoria -->
+				<div class="vr custom-vr"></div>
 
-                <!-- Texto de la Unidad de Aprendizaje -->
-                <div class="text-start">
-                <p class="mb-0 fw-bold">U. A. Tecnologías para el Desarrollo de Aplicaciones Web</p>
-                <p class="mb-0 text-muted small">Proyecto: Sistema de Control de Inventario</p>
-                </div>
+				<!-- Texto de la Unidad de Aprendizaje -->
+				<div class="text-start">
+					<p class="mb-0 fw-bold">
+						U. A. Tecnologías para el Desarrollo de Aplicaciones Web
+					</p>
+					<p class="mb-0 text-muted small">Proyecto: Sistema de Control de Inventario</p>
+				</div>
+			</div>
+		</footer>
 
-            </div>
-        </footer>
-
-        <script src="scripts/bootstrap.bundle.min.js"></script>
-        <script src="scripts/app.js?v=20261206-4"></script>
-    </body>
-
+		<script src="scripts/bootstrap.bundle.min.js"></script>
+		<script src="scripts/app.js?v=20261207-1"></script>
+	</body>
 </html>

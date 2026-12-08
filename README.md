@@ -61,11 +61,11 @@ Los clientes se registran desde la página de registro. Las contraseñas se guar
 
 ## API (backend PHP)
 
-Todos los endpoints responden JSON y usan consultas preparadas (PDO). La sesión es de PHP; el frontend la consulta con `api/auth/sesion.php`.
+Todos los endpoints responden JSON y usan mysqli procedural. Cuando una consulta lleva datos del usuario, se prepara con `mysqli_prepare`, `mysqli_stmt_bind_param` y `mysqli_stmt_execute`. La sesión es de PHP; el frontend la consulta con `api/auth/sesion.php`.
 
 | Endpoint | Método | Acceso | Descripción |
 |---|---|---|---|
-| `api/conexion.php` | — | — | Conexión PDO a `ipn_store` (localhost, root, sin contraseña) |
+| `api/conexion.php` | — | — | Conexión mysqli a `ipn_store` (localhost, root, sin contraseña) |
 | `api/test_conexion.php` | GET | Público | Muestra "Conexión OK" y filas por tabla |
 | `api/auth/registro.php` | POST | Público | Crea un cliente (rol siempre Cliente) |
 | `api/auth/login.php` | POST | Público | Verifica credenciales y deja la sesión pendiente |
@@ -178,7 +178,7 @@ El rol viene de la tabla `roles` de la base de datos. El dominio del correo **no
 
 ### `scripts/app.js`
 
-Es el núcleo compartido cargado por todas las páginas. Expone el objeto global `window.IPNStore`.
+Es el núcleo compartido cargado por todas las páginas. Expone el objeto global `window.IPNStore`. El HTML está indentado con tabulaciones y el JavaScript usa funciones, ciclos `for` e `if/else` con comentarios en español para que el equipo pueda explicarlo.
 
 Responsabilidades:
 
