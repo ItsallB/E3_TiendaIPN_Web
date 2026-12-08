@@ -1,213 +1,567 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carrito y pago | IPN Store</title><link href="../styles/bootstrap.min.css" rel="stylesheet"><link href="../styles/estilos.css" rel="stylesheet"></head>
-<body data-root="../"><header data-site-nav></header>
-<main class="container py-4">
-  <div id="loginNotice" class="alert alert-info d-none"><h1 class="h4">Inicia sesión para finalizar tu compra</h1><p class="mb-3">Tus productos permanecen en el carrito. Inicia sesión para continuar con el pago y la entrega.</p><a class="btn boton-g" href="../login/">Iniciar sesión</a></div>
-  <div id="checkoutView" class="d-none">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4"><h1 class="mb-0">Finalizar compra</h1><span class="text-success">Sesión iniciada</span></div>
-    <div class="row g-4">
-      <section class="col-lg-7">
-        <div class="card shadow-sm"><div class="card-body"><h2 class="h4">Artículos a comprar</h2><div id="cart"></div><div id="totals" class="border-top mt-3 pt-3"></div><button id="emptyCart" class="btn btn-outline-secondary btn-sm mt-3">Vaciar carrito</button></div></div>
-        <div class="card shadow-sm mt-4"><div class="card-body"><div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h4 mb-0">Mis pedidos</h2><a class="btn btn-sm btn-outline-secondary" href="../perfil/">Ver en Mi perfil</a></div><div id="orders"><p class="text-muted">Cargando tus pedidos…</p></div></div></div>
-      </section>
-      <section class="col-lg-5"><form id="checkout" class="card card-body shadow-sm" data-validate data-action="checkout" novalidate>
-        <h2 class="h4">Método de pago</h2><div class="alert alert-light border">Tarjeta de crédito o débito</div>
-        <div id="cardFields">
-          <div class="tarjeta mb-3" id="cardPreview">
-            <div class="tarjeta-inner">
-              <div class="tarjeta-frente">
-                <div class="d-flex justify-content-between align-items-start"><span class="tarjeta-chip"></span><span class="tarjeta-marca" id="cardBrand">TARJETA</span></div>
-                <p class="tarjeta-numero" id="previewNumber">•••• •••• •••• ••••</p>
-                <div class="d-flex justify-content-between"><span><small class="tarjeta-etiqueta">TITULAR</small><br><span id="previewName">TU NOMBRE</span></span><span class="text-end"><small class="tarjeta-etiqueta">VENCE</small><br><span id="previewExpiry">MM/AA</span></span></div>
-              </div>
-              <div class="tarjeta-reverso">
-                <div class="tarjeta-banda"></div>
-                <p class="mt-3 mb-1"><small>CVV</small></p>
-                <p class="tarjeta-cvv" id="previewCvv">•••</p>
-                <p class="small text-white-50 mt-3">Pago simulado de IPN Store. No se realiza ningún cargo real.</p>
-              </div>
-            </div>
-          </div>
-          <div class="mb-3"><label for="cardName" class="form-label">Nombre en la tarjeta</label><label class="error-message text-danger d-block"></label><input id="cardName" class="form-control" placeholder="Como aparece en la tarjeta" data-pattern="name" data-error="Ingresa el nombre del titular."></div>
-          <div class="mb-3"><label for="cardNumber" class="form-label">Número de tarjeta</label><label class="error-message text-danger d-block"></label><input id="cardNumber" class="form-control" inputmode="numeric" placeholder="0000 0000 0000 0000" maxlength="19" data-pattern="card" data-error="Ingresa 16 dígitos."><div id="cardLuhn" class="form-text"></div><div class="form-text">Pago simulado. Para probar usa 4111 1111 1111 1111, una fecha futura y cualquier CVV de 3 dígitos.</div></div>
-          <div class="row"><div class="col-7 mb-3"><label for="expiry" class="form-label">Vencimiento</label><label class="error-message text-danger d-block"></label><input id="expiry" class="form-control" placeholder="MM/AA" maxlength="5" data-pattern="expiry" data-error="Usa el formato MM/AA."></div><div class="col-5 mb-3"><label for="cvv" class="form-label">CVV</label><label class="error-message text-danger d-block"></label><input id="cvv" class="form-control" inputmode="numeric" placeholder="123" maxlength="4" data-pattern="cvv" data-error="Usa 3 o 4 dígitos."></div></div>
-        </div>
-        <h2 class="h4 mt-2">Ubicación de entrega</h2><div class="mb-3"><label for="address" class="form-label">Dirección</label><label class="error-message text-danger d-block"></label><input id="address" class="form-control" placeholder="Calle, número y colonia" data-pattern="address" data-error="Ingresa una dirección válida."></div><div class="row"><div class="col-7 mb-3"><label for="city" class="form-label">Ciudad</label><label class="error-message text-danger d-block"></label><input id="city" class="form-control" data-pattern="name" data-error="Ingresa una ciudad válida."></div><div class="col-5 mb-3"><label for="postalCode" class="form-label">C.P.</label><label class="error-message text-danger d-block"></label><input id="postalCode" class="form-control" inputmode="numeric" data-pattern="postalCode" data-error="Usa 5 dígitos."></div></div>
-        <button class="btn boton-g w-100 mt-2">Confirmar y pagar</button><button type="reset" class="btn btn-outline-secondary w-100 mt-2">Limpiar</button><small class="text-muted mt-3">Pago simulado: no se realiza ningún cargo real ni se almacenan datos bancarios.</small>
-      </form></section>
-    </div>
-  </div>
-  <div id="processingView" class="d-none text-center py-5">
-    <div class="spinner-border text-danger mb-3" role="status" style="width: 3rem; height: 3rem;"><span class="visually-hidden">Procesando…</span></div>
-    <h2 class="h4" id="processingStep">Verificando tu pago…</h2>
-    <p class="text-muted">No cierres esta ventana.</p>
-  </div>
-  <div id="successView" class="d-none text-center py-5">
-    <div class="exito-check mb-3">✓</div>
-    <h2>¡Pedido confirmado!</h2>
-    <p class="lead">Gracias por tu compra en IPN Store.</p>
-    <p>Folio de tu pedido: <strong id="orderFolio"></strong></p>
-    <p class="text-muted">Total: <strong id="orderTotal"></strong> · Estado: <strong id="orderState"></strong></p>
-    <p class="small text-muted">Pago simulado: no se realizó ningún cargo real.</p>
-    <div class="d-flex justify-content-center gap-2"><a class="btn boton-g" href="../catalogo/">Seguir comprando</a><button class="btn btn-outline-secondary" id="showOrders">Ver mis pedidos</button></div>
-  </div>
-</main>
-<footer data-site-footer class="footer-institucional py-4 mt-4"></footer>
-<script src="../scripts/bootstrap.bundle.min.js"></script><script src="../scripts/app.js?v=20261206-4"></script><script>
-const esc = IPNStore.escapeHtml;
-let cartData = null;
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Carrito y pago | IPN Store</title>
+		<link href="../styles/bootstrap.min.css" rel="stylesheet" />
+		<link href="../styles/estilos.css" rel="stylesheet" />
+	</head>
+	<body data-root="../">
+		<header data-site-nav></header>
+		<main class="container py-4">
+			<div id="loginNotice" class="alert alert-info d-none">
+				<h1 class="h4">Inicia sesión para finalizar tu compra</h1>
+				<p class="mb-3">
+					Tus productos permanecen en el carrito. Inicia sesión para continuar con el pago
+					y la entrega.
+				</p>
+				<a class="btn boton-g" href="../login/">Iniciar sesión</a>
+			</div>
+			<div id="checkoutView" class="d-none">
+				<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+					<h1 class="mb-0">Finalizar compra</h1>
+					<span class="text-success">Sesión iniciada</span>
+				</div>
+				<div class="row g-4">
+					<section class="col-lg-7">
+						<div class="card shadow-sm">
+							<div class="card-body">
+								<h2 class="h4">Artículos a comprar</h2>
+								<div id="cart"></div>
+								<div id="totals" class="border-top mt-3 pt-3"></div>
+								<button
+									id="emptyCart"
+									class="btn btn-outline-secondary btn-sm mt-3"
+								>
+									Vaciar carrito
+								</button>
+							</div>
+						</div>
+						<div class="card shadow-sm mt-4">
+							<div class="card-body">
+								<div class="d-flex justify-content-between align-items-center mb-2">
+									<h2 class="h4 mb-0">Mis pedidos</h2>
+									<a class="btn btn-sm btn-outline-secondary" href="../perfil/"
+										>Ver en Mi perfil</a
+									>
+								</div>
+								<div id="orders">
+									<p class="text-muted">Cargando tus pedidos…</p>
+								</div>
+							</div>
+						</div>
+					</section>
+					<section class="col-lg-5">
+						<form
+							id="checkout"
+							class="card card-body shadow-sm"
+							data-validate
+							data-action="checkout"
+							novalidate
+						>
+							<h2 class="h4">Método de pago</h2>
+							<div class="alert alert-light border">Tarjeta de crédito o débito</div>
+							<div id="cardFields">
+								<div class="tarjeta mb-3" id="cardPreview">
+									<div class="tarjeta-inner">
+										<div class="tarjeta-frente">
+											<div
+												class="d-flex justify-content-between align-items-start"
+											>
+												<span class="tarjeta-chip"></span
+												><span class="tarjeta-marca" id="cardBrand"
+													>TARJETA</span
+												>
+											</div>
+											<p class="tarjeta-numero" id="previewNumber">
+												•••• •••• •••• ••••
+											</p>
+											<div class="d-flex justify-content-between">
+												<span
+													><small class="tarjeta-etiqueta">TITULAR</small
+													><br /><span id="previewName"
+														>TU NOMBRE</span
+													></span
+												><span class="text-end"
+													><small class="tarjeta-etiqueta">VENCE</small
+													><br /><span id="previewExpiry"
+														>MM/AA</span
+													></span
+												>
+											</div>
+										</div>
+										<div class="tarjeta-reverso">
+											<div class="tarjeta-banda"></div>
+											<p class="mt-3 mb-1"><small>CVV</small></p>
+											<p class="tarjeta-cvv" id="previewCvv">•••</p>
+											<p class="small text-white-50 mt-3">
+												Pago simulado de IPN Store. No se realiza ningún
+												cargo real.
+											</p>
+										</div>
+									</div>
+								</div>
+								<div class="mb-3">
+									<label for="cardName" class="form-label"
+										>Nombre en la tarjeta</label
+									><label class="error-message text-danger d-block"></label
+									><input
+										id="cardName"
+										class="form-control"
+										placeholder="Como aparece en la tarjeta"
+										data-pattern="name"
+										data-error="Ingresa el nombre del titular."
+									/>
+								</div>
+								<div class="mb-3">
+									<label for="cardNumber" class="form-label"
+										>Número de tarjeta</label
+									><label class="error-message text-danger d-block"></label
+									><input
+										id="cardNumber"
+										class="form-control"
+										inputmode="numeric"
+										placeholder="0000 0000 0000 0000"
+										maxlength="19"
+										data-pattern="card"
+										data-error="Ingresa 16 dígitos."
+									/>
+									<div id="cardLuhn" class="form-text"></div>
+									<div class="form-text">
+										Pago simulado. Para probar usa 4111 1111 1111 1111, una
+										fecha futura y cualquier CVV de 3 dígitos.
+									</div>
+								</div>
+								<div class="row">
+									<div class="col-7 mb-3">
+										<label for="expiry" class="form-label">Vencimiento</label
+										><label class="error-message text-danger d-block"></label
+										><input
+											id="expiry"
+											class="form-control"
+											placeholder="MM/AA"
+											maxlength="5"
+											data-pattern="expiry"
+											data-error="Usa el formato MM/AA."
+										/>
+									</div>
+									<div class="col-5 mb-3">
+										<label for="cvv" class="form-label">CVV</label
+										><label class="error-message text-danger d-block"></label
+										><input
+											id="cvv"
+											class="form-control"
+											inputmode="numeric"
+											placeholder="123"
+											maxlength="4"
+											data-pattern="cvv"
+											data-error="Usa 3 o 4 dígitos."
+										/>
+									</div>
+								</div>
+							</div>
+							<h2 class="h4 mt-2">Ubicación de entrega</h2>
+							<div class="mb-3">
+								<label for="address" class="form-label">Dirección</label
+								><label class="error-message text-danger d-block"></label
+								><input
+									id="address"
+									class="form-control"
+									placeholder="Calle, número y colonia"
+									data-pattern="address"
+									data-error="Ingresa una dirección válida."
+								/>
+							</div>
+							<div class="row">
+								<div class="col-7 mb-3">
+									<label for="city" class="form-label">Ciudad</label
+									><label class="error-message text-danger d-block"></label
+									><input
+										id="city"
+										class="form-control"
+										data-pattern="name"
+										data-error="Ingresa una ciudad válida."
+									/>
+								</div>
+								<div class="col-5 mb-3">
+									<label for="postalCode" class="form-label">C.P.</label
+									><label class="error-message text-danger d-block"></label
+									><input
+										id="postalCode"
+										class="form-control"
+										inputmode="numeric"
+										data-pattern="postalCode"
+										data-error="Usa 5 dígitos."
+									/>
+								</div>
+							</div>
+							<button class="btn boton-g w-100 mt-2">Confirmar y pagar</button
+							><button type="reset" class="btn btn-outline-secondary w-100 mt-2">
+								Limpiar</button
+							><small class="text-muted mt-3"
+								>Pago simulado: no se realiza ningún cargo real ni se almacenan
+								datos bancarios.</small
+							>
+						</form>
+					</section>
+				</div>
+			</div>
+			<div id="processingView" class="d-none text-center py-5">
+				<div
+					class="spinner-border text-danger mb-3"
+					role="status"
+					style="width: 3rem; height: 3rem"
+				>
+					<span class="visually-hidden">Procesando…</span>
+				</div>
+				<h2 class="h4" id="processingStep">Verificando tu pago…</h2>
+				<p class="text-muted">No cierres esta ventana.</p>
+			</div>
+			<div id="successView" class="d-none text-center py-5">
+				<div class="exito-check mb-3">✓</div>
+				<h2>¡Pedido confirmado!</h2>
+				<p class="lead">Gracias por tu compra en IPN Store.</p>
+				<p>Folio de tu pedido: <strong id="orderFolio"></strong></p>
+				<p class="text-muted">
+					Total: <strong id="orderTotal"></strong> · Estado:
+					<strong id="orderState"></strong>
+				</p>
+				<p class="small text-muted">Pago simulado: no se realizó ningún cargo real.</p>
+				<div class="d-flex justify-content-center gap-2">
+					<a class="btn boton-g" href="../catalogo/">Seguir comprando</a
+					><button class="btn btn-outline-secondary" id="showOrders">
+						Ver mis pedidos
+					</button>
+				</div>
+			</div>
+		</main>
+		<footer data-site-footer class="footer-institucional py-4 mt-4"></footer>
+		<script src="../scripts/bootstrap.bundle.min.js"></script>
+		<script src="../scripts/app.js?v=20261207-1"></script>
+		<script>
+			const esc = IPNStore.escapeHtml;
 
-function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+			// Último carrito recibido de PHP; checkout lo usa para saber si hay productos.
+			let cartData = null;
 
-// Algoritmo de Luhn: verifica que el número de tarjeta sea válido.
-function luhnValido(numero) {
-  const digitos = numero.replace(/\D/g, "");
-  if (digitos.length !== 16) return false;
-  let suma = 0, doble = false;
-  for (let i = digitos.length - 1; i >= 0; i--) {
-    let d = Number(digitos[i]);
-    if (doble) { d *= 2; if (d > 9) d -= 9; }
-    suma += d; doble = !doble;
-  }
-  return suma % 10 === 0;
-}
+			function sleep(ms) {
+				return new Promise(function (resolve) {
+					setTimeout(resolve, ms);
+				});
+			}
 
-async function draw() {
-  try {
-    cartData = await IPNStore.getCart();
-  } catch (e) {
-    document.getElementById("cart").innerHTML = '<p class="text-danger">' + esc(e.message) + '</p>';
-    return;
-  }
-  const container = document.getElementById("cart"), totals = document.getElementById("totals");
-  container.innerHTML = cartData.items.map(function (item) {
-    return '<div class="d-flex justify-content-between align-items-center border-bottom py-3"><div class="d-flex align-items-center gap-3"><img src="../imgs/' + esc(item.imagen) + '" alt="" style="width: 56px; height: 56px; object-fit: cover; border-radius: 6px;"><div><strong>' + esc(item.nombre) + '</strong><div class="small text-muted">' + IPNStore.money(item.precio_final) + ' c/u</div></div></div><div class="d-flex align-items-center gap-2"><button class="btn btn-sm btn-outline-secondary" onclick="changeQty(\'' + item.id + '\', ' + (item.cantidad - 1) + ')">−</button><span>' + item.cantidad + '</span><button class="btn btn-sm btn-outline-secondary" onclick="changeQty(\'' + item.id + '\', ' + (item.cantidad + 1) + ')">+</button><strong class="ms-2">' + IPNStore.money(item.importe) + '</strong><button class="btn btn-sm btn-outline-danger ms-1" onclick="removeItem(\'' + item.id + '\')" aria-label="Quitar">✕</button></div></div>';
-  }).join("") || '<p class="text-muted">Tu carrito está vacío.</p>';
-  totals.innerHTML = '<div class="d-flex justify-content-between"><span>Subtotal</span><span>' + IPNStore.money(cartData.subtotal) + '</span></div><div class="d-flex justify-content-between"><span>IVA (16%)</span><span>' + IPNStore.money(cartData.iva) + '</span></div><div class="d-flex justify-content-between fs-5 fw-bold mt-2"><span>Total</span><span>' + IPNStore.money(cartData.total) + '</span></div>';
-}
+			// Algoritmo de Luhn: verifica que el número de tarjeta sea válido.
+			function luhnValido(numero) {
+				const digitos = numero.replace(/\D/g, "");
+				if (digitos.length !== 16) return false;
+				let suma = 0,
+					doble = false;
+				for (let i = digitos.length - 1; i >= 0; i--) {
+					let d = Number(digitos[i]);
+					if (doble) {
+						d *= 2;
+						if (d > 9) d -= 9;
+					}
+					suma += d;
+					doble = !doble;
+				}
+				return suma % 10 === 0;
+			}
 
-async function changeQty(id, qty) {
-  try {
-    if (qty <= 0) { await IPNStore.removeFromCart(id); }
-    else { await IPNStore.setCartQty(id, qty); }
-    draw();
-  } catch (e) { alert(e.message); }
-}
-async function removeItem(id) {
-  if (!confirm("¿Quitar este producto del carrito?")) return;
-  try { await IPNStore.removeFromCart(id); draw(); } catch (e) { alert(e.message); }
-}
+			// Pide el carrito a PHP y dibuja cada producto con sus totales.
+			async function draw() {
+				try {
+					cartData = await IPNStore.getCart();
+				} catch (e) {
+					document.getElementById("cart").innerHTML =
+						'<p class="text-danger">' + esc(e.message) + "</p>";
+					return;
+				}
 
-async function drawOrders() {
-  const container = document.getElementById("orders");
-  try {
-    const data = await IPNStore.api("api/pedidos.php?accion=mis-pedidos");
-    if (!data.pedidos.length) { container.innerHTML = '<p class="text-muted">Aún no tienes pedidos.</p>'; return; }
-    container.innerHTML = data.pedidos.map(function (p) {
-      const detalle = p.detalle.map(function (d) { return esc(d.nombre) + " × " + d.cantidad; }).join(", ");
-      return '<div class="border rounded p-3 mb-2"><div class="d-flex justify-content-between"><strong>Pedido #' + p.id_pedido + '</strong><span class="badge bg-secondary">' + esc(p.estado) + '</span></div><div class="small text-muted">' + esc(p.fecha_pedido) + ' · ' + esc(p.metodo_pago) + '</div><div class="small">' + detalle + '</div><div class="fw-bold mt-1">' + IPNStore.money(p.total) + '</div></div>';
-    }).join("");
-  } catch (e) {
-    container.innerHTML = '<p class="text-danger">' + esc(e.message) + '</p>';
-  }
-}
+				const container = document.getElementById("cart");
+				const totals = document.getElementById("totals");
+				let html = "";
 
-function actualizarTarjeta() {
-  const numero = document.getElementById("cardNumber").value.replace(/\D/g, "").slice(0, 16);
-  const grupos = numero.match(/.{1,4}/g);
-  document.getElementById("previewNumber").textContent = grupos ? grupos.join(" ") : "•••• •••• •••• ••••";
-  const marca = numero.startsWith("4") ? "VISA" : numero.startsWith("5") ? "MASTERCARD" : numero.startsWith("3") ? "AMEX" : "TARJETA";
-  document.getElementById("cardBrand").textContent = marca;
-  const nombre = document.getElementById("cardName").value.trim();
-  document.getElementById("previewName").textContent = nombre ? nombre.toUpperCase() : "TU NOMBRE";
-  const venc = document.getElementById("expiry").value.trim();
-  document.getElementById("previewExpiry").textContent = venc || "MM/AA";
-  const cvv = document.getElementById("cvv").value.trim();
-  document.getElementById("previewCvv").textContent = cvv ? cvv.replace(/./g, "•") : "•••";
-  const luhn = document.getElementById("cardLuhn");
-  if (numero.length === 16) {
-    const valido = luhnValido(numero);
-    luhn.textContent = valido ? "✓ Número de tarjeta válido." : "✕ El número de tarjeta no es válido.";
-    luhn.className = "form-text " + (valido ? "text-success" : "text-danger");
-  } else {
-    luhn.textContent = "";
-  }
-}
+				for (let i = 0; i < cartData.items.length; i++) {
+					const item = cartData.items[i];
 
-async function checkout(form) {
-  if (!cartData || !cartData.items.length) { alert("Agrega productos antes de confirmar."); return; }
-  const metodo = "Tarjeta";
-  if (!luhnValido(document.getElementById("cardNumber").value)) {
-    document.getElementById("cardNumber").classList.add("is-invalid");
-    document.getElementById("cardLuhn").textContent = "✕ El número de tarjeta no es válido.";
-    document.getElementById("cardLuhn").className = "form-text text-danger";
-    return;
-  }
-  const datos = {
-    metodo_pago: metodo,
-    direccion: document.getElementById("address").value.trim(),
-    ciudad: document.getElementById("city").value.trim(),
-    codigo_postal: document.getElementById("postalCode").value.trim()
-  };
-  document.getElementById("checkoutView").classList.add("d-none");
-  const processing = document.getElementById("processingView");
-  processing.classList.remove("d-none");
-  const paso = document.getElementById("processingStep");
-  try {
-    paso.textContent = "Verificando tu tarjeta…";
-    await sleep(1100);
-    paso.textContent = "Conectando con el banco (simulado)…";
-    await sleep(1200);
-    paso.textContent = "Confirmando el pago…";
-    await sleep(1100);
-    paso.textContent = "Creando tu pedido…";
-    const pedido = await IPNStore.api("api/pedidos.php", { method: "POST", body: datos });
-    processing.classList.add("d-none");
-    document.getElementById("orderFolio").textContent = pedido.folio;
-    document.getElementById("orderTotal").textContent = IPNStore.money(pedido.total);
-    document.getElementById("orderState").textContent = pedido.estado;
-    document.getElementById("successView").classList.remove("d-none");
-    if (typeof IPNStore.setCartBadge === "function") IPNStore.setCartBadge(0);
-    else document.querySelectorAll("[data-cart-count]").forEach(function (element) { element.textContent = "0"; });
-    drawOrders();
-  } catch (e) {
-    processing.classList.add("d-none");
-    document.getElementById("checkoutView").classList.remove("d-none");
-    alert(e.message);
-  }
-}
+					html +=
+						'<div class="d-flex justify-content-between align-items-center border-bottom py-3">';
+					html += '<div class="d-flex align-items-center gap-3">';
+					html += '<img src="../imgs/' + esc(item.imagen) + '" alt="" ';
+					html +=
+						'style="width: 56px; height: 56px; object-fit: cover; border-radius: 6px;">';
+					html += "<div><strong>" + esc(item.nombre) + "</strong>";
+					html +=
+						'<div class="small text-muted">' +
+						IPNStore.money(item.precio_final) +
+						" c/u</div>";
+					html += "</div></div>";
+					html += '<div class="d-flex align-items-center gap-2">';
+					html += '<button class="btn btn-sm btn-outline-secondary" ';
+					html +=
+						"onclick=\"changeQty('" +
+						item.id +
+						"', " +
+						(item.cantidad - 1) +
+						')">−</button>';
+					html += "<span>" + item.cantidad + "</span>";
+					html += '<button class="btn btn-sm btn-outline-secondary" ';
+					html +=
+						"onclick=\"changeQty('" +
+						item.id +
+						"', " +
+						(item.cantidad + 1) +
+						')">+</button>';
+					html += '<strong class="ms-2">' + IPNStore.money(item.importe) + "</strong>";
+					html += '<button class="btn btn-sm btn-outline-danger ms-1" ';
+					html +=
+						"onclick=\"removeItem('" + item.id + '\')" aria-label="Quitar">✕</button>';
+					html += "</div></div>";
+				}
 
-document.addEventListener("DOMContentLoaded", async function () {
-  const session = await IPNStore.getSession();
-  document.getElementById(session ? "checkoutView" : "loginNotice").classList.remove("d-none");
-  if (!session) return;
-  draw();
-  drawOrders();
-  document.getElementById("cardNumber").addEventListener("input", function (event) {
-    const digitos = event.target.value.replace(/\D/g, "").slice(0, 16);
-    event.target.value = (digitos.match(/.{1,4}/g) || []).join(" ");
-    actualizarTarjeta();
-  });
-  document.getElementById("cardName").addEventListener("input", actualizarTarjeta);
-  document.getElementById("expiry").addEventListener("input", function (event) {
-    let v = event.target.value.replace(/\D/g, "").slice(0, 4);
-    if (v.length > 2) v = v.slice(0, 2) + "/" + v.slice(2);
-    event.target.value = v;
-    actualizarTarjeta();
-  });
-  document.getElementById("cvv").addEventListener("input", actualizarTarjeta);
-  document.getElementById("cvv").addEventListener("focus", function () { document.getElementById("cardPreview").classList.add("volteada"); });
-  document.getElementById("cvv").addEventListener("blur", function () { document.getElementById("cardPreview").classList.remove("volteada"); });
-  document.getElementById("emptyCart").addEventListener("click", async function () {
-    if (!confirm("¿Vaciar todo el carrito?")) return;
-    try { await IPNStore.clearCart(); draw(); } catch (e) { alert(e.message); }
-  });
-  document.getElementById("showOrders").addEventListener("click", function () {
-    document.getElementById("successView").classList.add("d-none");
-    document.getElementById("checkoutView").classList.remove("d-none");
-    draw();
-    document.getElementById("orders").scrollIntoView({ behavior: "smooth" });
-  });
-});
-</script></body></html>
+				if (html === "") {
+					html = '<p class="text-muted">Tu carrito está vacío.</p>';
+				}
+				container.innerHTML = html;
+
+				let totalesHtml = "";
+				totalesHtml += '<div class="d-flex justify-content-between">';
+				totalesHtml +=
+					"<span>Subtotal</span><span>" + IPNStore.money(cartData.subtotal) + "</span>";
+				totalesHtml += "</div>";
+				totalesHtml += '<div class="d-flex justify-content-between">';
+				totalesHtml +=
+					"<span>IVA (16%)</span><span>" + IPNStore.money(cartData.iva) + "</span>";
+				totalesHtml += "</div>";
+				totalesHtml += '<div class="d-flex justify-content-between fs-5 fw-bold mt-2">';
+				totalesHtml +=
+					"<span>Total</span><span>" + IPNStore.money(cartData.total) + "</span>";
+				totalesHtml += "</div>";
+				totals.innerHTML = totalesHtml;
+			}
+			async function changeQty(id, qty) {
+				try {
+					if (qty <= 0) {
+						await IPNStore.removeFromCart(id);
+					} else {
+						await IPNStore.setCartQty(id, qty);
+					}
+					draw();
+				} catch (e) {
+					alert(e.message);
+				}
+			}
+			async function removeItem(id) {
+				if (!confirm("¿Quitar este producto del carrito?")) return;
+				try {
+					await IPNStore.removeFromCart(id);
+					draw();
+				} catch (e) {
+					alert(e.message);
+				}
+			}
+
+			// Muestra los pedidos anteriores del cliente.
+			async function drawOrders() {
+				const container = document.getElementById("orders");
+
+				try {
+					const data = await IPNStore.api("api/pedidos.php?accion=mis-pedidos");
+					if (!data.pedidos.length) {
+						container.innerHTML = '<p class="text-muted">Aún no tienes pedidos.</p>';
+						return;
+					}
+
+					let html = "";
+					for (let i = 0; i < data.pedidos.length; i++) {
+						const pedido = data.pedidos[i];
+
+						// Primero se arma el texto con los productos del pedido.
+						let detalle = "";
+						for (let j = 0; j < pedido.detalle.length; j++) {
+							if (j > 0) {
+								detalle += ", ";
+							}
+							detalle += esc(pedido.detalle[j].nombre);
+							detalle += " × " + pedido.detalle[j].cantidad;
+						}
+
+						html += '<div class="border rounded p-3 mb-2">';
+						html += '<div class="d-flex justify-content-between">';
+						html += "<strong>Pedido #" + pedido.id_pedido + "</strong>";
+						html +=
+							'<span class="badge bg-secondary">' + esc(pedido.estado) + "</span>";
+						html += "</div>";
+						html += '<div class="small text-muted">';
+						html += esc(pedido.fecha_pedido) + " · " + esc(pedido.metodo_pago);
+						html += "</div>";
+						html += '<div class="small">' + detalle + "</div>";
+						html +=
+							'<div class="fw-bold mt-1">' + IPNStore.money(pedido.total) + "</div>";
+						html += "</div>";
+					}
+					container.innerHTML = html;
+				} catch (e) {
+					container.innerHTML = '<p class="text-danger">' + esc(e.message) + "</p>";
+				}
+			}
+			// Copia los datos del formulario a la tarjeta de vista previa.
+			// JavaScript cambia los textos; el giro 3D lo hace CSS con .volteada.
+			function actualizarTarjeta() {
+				const numero = document
+					.getElementById("cardNumber")
+					.value.replace(/\D/g, "")
+					.slice(0, 16);
+
+				const grupos = numero.match(/.{1,4}/g);
+				if (grupos) {
+					document.getElementById("previewNumber").textContent = grupos.join(" ");
+				} else {
+					document.getElementById("previewNumber").textContent = "•••• •••• •••• ••••";
+				}
+
+				let marca = "TARJETA";
+				if (numero.startsWith("4")) {
+					marca = "VISA";
+				} else if (numero.startsWith("5")) {
+					marca = "MASTERCARD";
+				} else if (numero.startsWith("3")) {
+					marca = "AMEX";
+				}
+				document.getElementById("cardBrand").textContent = marca;
+
+				const nombre = document.getElementById("cardName").value.trim();
+				if (nombre) {
+					document.getElementById("previewName").textContent = nombre.toUpperCase();
+				} else {
+					document.getElementById("previewName").textContent = "TU NOMBRE";
+				}
+
+				const vencimiento = document.getElementById("expiry").value.trim();
+				if (vencimiento) {
+					document.getElementById("previewExpiry").textContent = vencimiento;
+				} else {
+					document.getElementById("previewExpiry").textContent = "MM/AA";
+				}
+
+				const cvv = document.getElementById("cvv").value.trim();
+				if (cvv) {
+					document.getElementById("previewCvv").textContent = cvv.replace(/./g, "•");
+				} else {
+					document.getElementById("previewCvv").textContent = "•••";
+				}
+
+				const mensajeLuhn = document.getElementById("cardLuhn");
+				if (numero.length === 16) {
+					if (luhnValido(numero)) {
+						mensajeLuhn.textContent = "✓ Número de tarjeta válido.";
+						mensajeLuhn.className = "form-text text-success";
+					} else {
+						mensajeLuhn.textContent = "✕ El número de tarjeta no es válido.";
+						mensajeLuhn.className = "form-text text-danger";
+					}
+				} else {
+					mensajeLuhn.textContent = "";
+				}
+			}
+			// Pago simulado: valida la tarjeta en el navegador y después pide a PHP
+			// que cree el pedido. Los datos de la tarjeta no se envían al servidor.
+			async function checkout(form) {
+				if (!cartData || !cartData.items.length) {
+					alert("Agrega productos antes de confirmar.");
+					return;
+				}
+				const metodo = "Tarjeta";
+				if (!luhnValido(document.getElementById("cardNumber").value)) {
+					document.getElementById("cardNumber").classList.add("is-invalid");
+					document.getElementById("cardLuhn").textContent =
+						"✕ El número de tarjeta no es válido.";
+					document.getElementById("cardLuhn").className = "form-text text-danger";
+					return;
+				}
+				const datos = {
+					metodo_pago: metodo,
+					direccion: document.getElementById("address").value.trim(),
+					ciudad: document.getElementById("city").value.trim(),
+					codigo_postal: document.getElementById("postalCode").value.trim(),
+				};
+				document.getElementById("checkoutView").classList.add("d-none");
+				const processing = document.getElementById("processingView");
+				processing.classList.remove("d-none");
+				const paso = document.getElementById("processingStep");
+				try {
+					paso.textContent = "Verificando tu tarjeta…";
+					await sleep(1100);
+					paso.textContent = "Conectando con el banco (simulado)…";
+					await sleep(1200);
+					paso.textContent = "Confirmando el pago…";
+					await sleep(1100);
+					paso.textContent = "Creando tu pedido…";
+					const pedido = await IPNStore.api("api/pedidos.php", {
+						method: "POST",
+						body: datos,
+					});
+					processing.classList.add("d-none");
+					document.getElementById("orderFolio").textContent = pedido.folio;
+					document.getElementById("orderTotal").textContent = IPNStore.money(
+						pedido.total,
+					);
+					document.getElementById("orderState").textContent = pedido.estado;
+					document.getElementById("successView").classList.remove("d-none");
+					IPNStore.setCartBadge(0);
+					drawOrders();
+				} catch (e) {
+					processing.classList.add("d-none");
+					document.getElementById("checkoutView").classList.remove("d-none");
+					alert(e.message);
+				}
+			}
+
+			document.addEventListener("DOMContentLoaded", async function () {
+				const session = await IPNStore.getSession();
+				document
+					.getElementById(session ? "checkoutView" : "loginNotice")
+					.classList.remove("d-none");
+				if (!session) return;
+				draw();
+				drawOrders();
+				document.getElementById("cardNumber").addEventListener("input", function (event) {
+					const digitos = event.target.value.replace(/\D/g, "").slice(0, 16);
+					event.target.value = (digitos.match(/.{1,4}/g) || []).join(" ");
+					actualizarTarjeta();
+				});
+				document.getElementById("cardName").addEventListener("input", actualizarTarjeta);
+				document.getElementById("expiry").addEventListener("input", function (event) {
+					let v = event.target.value.replace(/\D/g, "").slice(0, 4);
+					if (v.length > 2) v = v.slice(0, 2) + "/" + v.slice(2);
+					event.target.value = v;
+					actualizarTarjeta();
+				});
+				document.getElementById("cvv").addEventListener("input", actualizarTarjeta);
+				document.getElementById("cvv").addEventListener("focus", function () {
+					document.getElementById("cardPreview").classList.add("volteada");
+				});
+				document.getElementById("cvv").addEventListener("blur", function () {
+					document.getElementById("cardPreview").classList.remove("volteada");
+				});
+				document.getElementById("emptyCart").addEventListener("click", async function () {
+					if (!confirm("¿Vaciar todo el carrito?")) return;
+					try {
+						await IPNStore.clearCart();
+						draw();
+					} catch (e) {
+						alert(e.message);
+					}
+				});
+				document.getElementById("showOrders").addEventListener("click", function () {
+					document.getElementById("successView").classList.add("d-none");
+					document.getElementById("checkoutView").classList.remove("d-none");
+					draw();
+					document.getElementById("orders").scrollIntoView({ behavior: "smooth" });
+				});
+			});
+		</script>
+	</body>
+</html>
